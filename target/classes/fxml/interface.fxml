@@ -1,0 +1,40 @@
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?><?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.TextField?>
+
+
+<BorderPane xmlns="http://javafx.com/javafx/23"
+            xmlns:fx="http://javafx.com/fxml/1">
+
+    <left>
+        <VBox spacing="20" prefWidth="210" styleClass="sidebar">
+            <Label text="ROOMS" styleClass="logo"/>
+            <Separator/>
+            <Button text="Configuration" maxWidth="Infinity"/>
+            <Button text="Relations" maxWidth="Infinity"/>
+            <Button text="Préférences" maxWidth="Infinity"/>
+            <Button text="Affectation" maxWidth="Infinity"/>
+            <Button text="Résultat" maxWidth="Infinity"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="25" styleClass="content">
+            <Label text="Organisation des chambres" styleClass="title"/>
+            <Label text="Bienvenue dans votre application." styleClass="subtitle"/>
+            <Separator/>
+            <Label text="Configuration du groupe" styleClass="section-title"/>
+            <HBox spacing="15" alignment="CENTER_LEFT">
+                <Label text="Nombre de personnes :"/>
+                <TextField promptText="Ex : 5" prefWidth="100"/>
+                <Button text="Créer le groupe" styleClass="primary-button"/>
+            </HBox>
+        </VBox>
+    </center>
+
+</BorderPane>

@@ -1,0 +1,9 @@
+Main.class
+model\Groupe.class
+service\GestionFichier.class
+ui\Menu.class
+service\AlgorithmeNaif.class
+model\Affectation.class
+model\Personne.class
+service\CalculJalousie.class
+ui\MainApp.class
