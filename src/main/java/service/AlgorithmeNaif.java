@@ -1,9 +1,19 @@
 package service;
 
+import model.*;
+
 public class AlgorithmeNaif {
-    
-    public void executer() {
-        // Implémentation de l'algorithme naïf pour résoudre le problème de jalousie
-        // Cette méthode doit contenir la logique pour traiter les affectations et les groupes
+    public Affectation genererAffectation(Groupe groupe) {
+        Affectation a = new Affectation(groupe);
+        for (Personne p : groupe.getPersonnes()) {
+            for (int i = 1; i <= groupe.getNombreChambres(); i++) {
+                int chambre = p.getChambreAuRang(i);
+                if (a.estChambreLibre(chambre)) {
+                    a.attribuerChambre(p, chambre);
+                    break;
+                }
+            }
+        }
+        return a;
     }
 }
