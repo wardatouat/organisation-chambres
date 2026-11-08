@@ -1,40 +1,121 @@
+
 <?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?><?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.*?><?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ComboBox?><?import javafx.scene.layout.StackPane?>
+
 
 
 <BorderPane xmlns="http://javafx.com/javafx/23"
-            xmlns:fx="http://javafx.com/fxml/1">
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ui.MainController">
 
     <left>
-        <VBox spacing="20" prefWidth="210" styleClass="sidebar">
+        <VBox spacing="15" prefWidth="210" styleClass="sidebar">
             <Label text="ROOMS" styleClass="logo"/>
             <Separator/>
-            <Button text="Configuration" maxWidth="Infinity"/>
-            <Button text="Relations" maxWidth="Infinity"/>
-            <Button text="Préférences" maxWidth="Infinity"/>
-            <Button text="Affectation" maxWidth="Infinity"/>
-            <Button text="Résultat" maxWidth="Infinity"/>
+            <Button text="Configuration" onAction="#showConfiguration" maxWidth="Infinity"/>
+            <Button text="Relations" onAction="#showRelations" maxWidth="Infinity"/>
+            <Button text="Préférences" onAction="#showPreferences" maxWidth="Infinity"/>
+            <Button text="Affectation" onAction="#showAffectation" maxWidth="Infinity"/>
+            <Button text="Résultat" onAction="#showResult" maxWidth="Infinity"/>
         </VBox>
     </left>
 
     <center>
-        <VBox spacing="25" styleClass="content">
-            <Label text="Organisation des chambres" styleClass="title"/>
-            <Label text="Bienvenue dans votre application." styleClass="subtitle"/>
-            <Separator/>
-            <Label text="Configuration du groupe" styleClass="section-title"/>
-            <HBox spacing="15" alignment="CENTER_LEFT">
-                <Label text="Nombre de personnes :"/>
-                <TextField promptText="Ex : 5" prefWidth="100"/>
-                <Button text="Créer le groupe" styleClass="primary-button"/>
-            </HBox>
-        </VBox>
-    </center>
+        <StackPane styleClass="content">
 
+            <!-- CONFIGURATION -->
+            <VBox fx:id="ecranConfiguration" spacing="18">
+                <Label text="Configuration du groupe" styleClass="title"/>
+                <Label text="Commencez par créer les personnes du groupe." styleClass="subtitle"/>
+
+                <Label text="Nombre de personnes :"/>
+                <HBox spacing="12">
+                    <TextField fx:id="nombrePersonnes"
+                               promptText="Ex : 5" prefWidth="130"/>
+                    <Button text="Créer le groupe"
+                            onAction="#creerGroupe"
+                            styleClass="primary-button"/>
+                </HBox>
+
+                <Label text="Personnes du groupe" styleClass="section-title"/>
+                <ListView fx:id="listePersonnes" prefHeight="250"/>
+                <Label fx:id="messageConfiguration" wrapText="true"/>
+
+                <Button text="Sauvegarder"
+                        onAction="#sauvegarderGroupe"/>
+
+                <Button text="Charger"
+                        onAction="#chargerGroupe"/>
+            </VBox>
+
+            <!-- RELATIONS -->
+            <VBox fx:id="ecranRelations" spacing="18" visible="false" managed="false">
+                <Label text="Relations de jalousie" styleClass="title"/>
+                <Label text="Sélectionnez deux personnes." styleClass="subtitle"/>
+
+                <Label text="Première personne"/>
+                <ComboBox fx:id="personne1" prefWidth="220"/>
+
+                <Label text="Deuxième personne"/>
+                <ComboBox fx:id="personne2" prefWidth="220"/>
+
+                <Button text="Ajouter la relation"
+                        onAction="#ajouterRelation"
+                        styleClass="primary-button"/>
+
+                <Label text="Relations enregistrées" styleClass="section-title"/>
+                <ListView fx:id="listeRelations" prefHeight="220"/>
+                <Label fx:id="messageRelations" wrapText="true"/>
+            </VBox>
+
+            <!-- PREFERENCES -->
+            <VBox fx:id="ecranPreferences" spacing="18" visible="false" managed="false">
+                <Label text="Préférences des chambres" styleClass="title"/>
+                <Label text="Classez les chambres de la plus préférée à la moins préférée."
+                       styleClass="subtitle"/>
+
+                <Label text="Personne"/>
+                <ComboBox fx:id="personnePreferences" prefWidth="220"/>
+
+                <Label text="Ordre des chambres"/>
+                <TextField fx:id="ordrePreferences"
+                           promptText="Ex : 2, 1, 3, 4, 5"/>
+
+                <Button text="Enregistrer les préférences"
+                        onAction="#enregistrerPreferences"
+                        styleClass="primary-button"/>
+
+                <Label fx:id="messagePreferences" wrapText="true"/>
+            </VBox>
+
+            <!-- AFFECTATION -->
+            <VBox fx:id="ecranAffectation" spacing="18"
+                visible="false" managed="false">
+
+                <Label text="Générer une affectation" styleClass="title"/>
+                <Label text="Vérifiez que toutes les préférences sont enregistrées avant de lancer l'algorithme."
+                    styleClass="subtitle"/>
+
+                <Button text="Générer l'affectation"
+                        onAction="#genererAffectation"
+                        styleClass="primary-button"/>
+
+                <Label fx:id="messageAffectation" wrapText="true"/>
+            </VBox>
+
+            <!-- RESULTAT -->
+            <VBox fx:id="ecranResultat" spacing="18"
+                visible="false" managed="false">
+
+                <Label text="Résultat de l'affectation" styleClass="title"/>
+                <Label text="Voici la répartition des chambres." styleClass="subtitle"/>
+
+                <ListView fx:id="listeResultat" prefHeight="350"/>
+
+                <Label fx:id="messageResultat" wrapText="true"/>
+            </VBox>
+
+        </StackPane>
+    </center>
 </BorderPane>

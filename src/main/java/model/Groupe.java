@@ -1,30 +1,34 @@
 package model;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class Groupe {
-    // Attributs
+
     private List<Personne> membres;
 
-    // Constructeur
     public Groupe(String nom) {
         this.membres = new ArrayList<>();
     }
 
-    // Getters and setters
     public List<Personne> getPersonnes() {
         return membres;
     }
 
     public void setPersonnes(List<Personne> personnes) {
-        this.membres = personnes;
+        this.membres = new ArrayList<>(personnes);
     }
 
-    // Gestion des membres du groupe
     public void ajouterPersonne(Personne membre) {
-        this.membres.add(membre);
+        if (membre == null) {
+            throw new IllegalArgumentException("Personne invalide.");
+        }
+
+        if (trouverPersonne(membre.getNom()) != null) {
+            throw new IllegalArgumentException("Cette personne existe déjà.");
+        }
+
+        membres.add(membre);
     }
 
     public Personne trouverPersonne(String nom) {
@@ -33,24 +37,32 @@ public class Groupe {
                 return membre;
             }
         }
-        return null; // Retourne null si la personne n'est pas trouvée
+        return null;
     }
 
     public void ajouterRelation(Personne p1, Personne p2) {
+        if (p1 == null || p2 == null || p1 == p2) {
+            throw new IllegalArgumentException("Relation invalide.");
+        }
+
         p1.ajouterRelation(p2);
         p2.ajouterRelation(p1);
     }
 
     public List<Personne> verifierPreferences() {
-        List<Personne> personnesAvecConflits = new ArrayList<>();
-        for (Personne membre : membres) {
-            if(membre.getPreferences().size() != membres.size()) {
-                personnesAvecConflits.add(membre);
+        List<Personne> personnesIncompletes = new ArrayList<>();
+
+        for (Personne personne : membres) {
+            if (personne.getPreferences().size() != membres.size()) {
+                personnesIncompletes.add(personne);
             }
         }
-        return personnesAvecConflits;
+
+        return personnesIncompletes;
     }
 
-
-   
+    // Nombre de chambres disponibles pour le groupe
+    public int getNombreChambres() {
+        return membres.size();
+    }
 }
