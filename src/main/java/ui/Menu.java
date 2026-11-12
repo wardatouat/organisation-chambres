@@ -6,6 +6,7 @@ import model.*;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.List;
+import java.util.ArrayList;
 
 public class Menu {
     private Scanner sc;
@@ -30,6 +31,7 @@ public class Menu {
         for(int i = 0; i < n; i++) {
             groupe.ajouterPersonne(new Personne(alphabet.substring(i, i + 1)));
         }
+
     gererConfiguration();
     gererAffectation();
     }
@@ -90,11 +92,14 @@ public class Menu {
         }
     }
     private boolean terminerConfiguration(){
+        List<Personne> incompletes = new ArrayList<>(groupe.verifierPreferences());
         boolean rep = incompletes.isEmpty();
-        List<Personne> incompletes = new Arraylist<>(groupe.verifierPreferences());
         if(!rep){
             System.out.println("Les preferences sont incorrectes pour les personnes: " +incompletes);
         }
         return rep;
+    }
+    private void gererAffectation(){
+        //TODO
     }
 }
