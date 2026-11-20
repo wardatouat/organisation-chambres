@@ -1,21 +1,6 @@
-# Système & IDE
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.env
-
-# Java / Maven
 target/
 *.class
 *.jar
-
-# Node / Web
-node_modules/
-dist/
+.vscode/
+.idea/
+.DS_Store
