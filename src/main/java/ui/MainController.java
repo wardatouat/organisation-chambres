@@ -1,10 +1,11 @@
-
 package ui;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
@@ -15,44 +16,78 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
+import model.Affectation;
 import model.Groupe;
 import model.Personne;
+import service.AlgorithmeNaif;
+import service.CalculJalousie;
 import service.GestionFichier;
 
+/**
+ * Contrôleur principal de l'interface graphique JavaFX pour l'organisation des chambres.
+ */
 public class MainController {
 
-    private static final String FICHIER_SAUVEGARDE = "groupe.txt";
-
-    // Les cinq écrans
+    /** Écran de configuration du groupe. */
     @FXML private VBox ecranConfiguration;
+    /** Écran de gestion des relations de jalousie. */
     @FXML private VBox ecranRelations;
+    /** Écran de saisie des préférences de chambres. */
     @FXML private VBox ecranPreferences;
+    /** Écran de génération de l'affectation. */
     @FXML private VBox ecranAffectation;
+    /** Écran d'affichage du résultat et d'échange manuel. */
     @FXML private VBox ecranResultat;
 
-    // Configuration
+    /** Champ de saisie du nombre de personnes. */
     @FXML private TextField nombrePersonnes;
+    /** Liste visuelle des personnes du groupe. */
     @FXML private ListView<String> listePersonnes;
+    /** Label de retour utilisateur sur l'écran de configuration. */
     @FXML private Label messageConfiguration;
 
-    // Relations
+    /** Sélecteur de la première personne pour une relation. */
     @FXML private ComboBox<Personne> personne1;
+    /** Sélecteur de la deuxième personne pour une relation. */
     @FXML private ComboBox<Personne> personne2;
+    /** Liste visuelle des relations enregistrées. */
     @FXML private ListView<String> listeRelations;
+    /** Label de retour utilisateur sur l'écran des relations. */
     @FXML private Label messageRelations;
 
-    // Préférences
+    /** Sélecteur de la personne dont on définit les préférences. */
     @FXML private ComboBox<Personne> personnePreferences;
+    /** Champ de saisie de l'ordre des chambres préférées. */
     @FXML private TextField ordrePreferences;
+    /** Label de retour utilisateur sur l'écran des préférences. */
     @FXML private Label messagePreferences;
 
-    // Affectation
+    /** Label de retour utilisateur sur l'écran d'affectation. */
     @FXML private Label messageAffectation;
 
-    private Groupe groupe;
-    private final GestionFichier gestionFichier = new GestionFichier();
+    /** Liste affichant la répartition courante des chambres. */
+    @FXML private ListView<String> listeResultat;
+    /** Sélecteur de la première personne pour un échange de chambre. */
+    @FXML private ComboBox<Personne> echangePersonne1;
+    /** Sélecteur de la deuxième personne pour un échange de chambre. */
+    @FXML private ComboBox<Personne> echangePersonne2;
+    /** Label affichant le coût de jalousie et les retours d'échange. */
+    @FXML private Label messageResultat;
 
-    // Navigation
+    /** Groupe courant manipulé par l'application. */
+    private Groupe groupe;
+    /** Affectation courante des chambres. */
+    private Affectation affectationCourante;
+    /** Service de lecture et sauvegarde de fichiers. */
+    private final GestionFichier gestionFichier = new GestionFichier();
+    /** Algorithme d'affectation initiale. */
+    private final AlgorithmeNaif algorithmeNaif = new AlgorithmeNaif();
+
+    /**
+     * Affiche l'écran demandé et masque les autres écrans du StackPane.
+     *
+     * @param ecran le conteneur VBox à afficher
+     */
     private void afficherEcran(VBox ecran) {
         VBox[] ecrans = {
             ecranConfiguration,
@@ -71,32 +106,39 @@ public class MainController {
         ecran.setManaged(true);
     }
 
+    /** Affiche l'écran de configuration. */
     @FXML
     private void showConfiguration() {
         afficherEcran(ecranConfiguration);
     }
 
+    /** Affiche l'écran des relations. */
     @FXML
     private void showRelations() {
         afficherEcran(ecranRelations);
     }
 
+    /** Affiche l'écran des préférences. */
     @FXML
     private void showPreferences() {
         afficherEcran(ecranPreferences);
     }
 
+    /** Affiche l'écran d'affectation. */
     @FXML
     private void showAffectation() {
         afficherEcran(ecranAffectation);
     }
 
+    /** Affiche l'écran de résultat. */
     @FXML
     private void showResult() {
         afficherEcran(ecranResultat);
     }
 
-    // Création du groupe
+    /**
+     * Crée un nouveau groupe de n personnes nommées de A à Z.
+     */
     @FXML
     private void creerGroupe() {
         try {
@@ -109,6 +151,7 @@ public class MainController {
             }
 
             groupe = new Groupe("Groupe");
+            affectationCourante = null;
 
             for (int i = 0; i < nombre; i++) {
                 String nom = String.valueOf((char) ('A' + i));
@@ -116,28 +159,30 @@ public class MainController {
             }
 
             actualiserPersonnes();
+            listeResultat.getItems().clear();
+            messageResultat.setText("");
 
             messageConfiguration.setText(
-                nombre + " personnes ont été créées."
+                nombre + " personnes ont été créées (A à " + (char) ('A' + nombre - 1) + ")."
             );
 
         } catch (NumberFormatException e) {
-            messageConfiguration.setText(
-                "Veuillez saisir un nombre valide."
-            );
-
+            messageConfiguration.setText("Veuillez saisir un nombre entier valide.");
         } catch (IllegalArgumentException e) {
             messageConfiguration.setText(e.getMessage());
         }
     }
 
-    // Actualisation des listes
+    /**
+     * Met à jour toutes les listes et ComboBox contenant les personnes du groupe.
+     */
     private void actualiserPersonnes() {
-
         listePersonnes.getItems().clear();
         personne1.getItems().clear();
         personne2.getItems().clear();
         personnePreferences.getItems().clear();
+        echangePersonne1.getItems().clear();
+        echangePersonne2.getItems().clear();
         listeRelations.getItems().clear();
         ordrePreferences.clear();
 
@@ -150,14 +195,17 @@ public class MainController {
             personne1.getItems().add(personne);
             personne2.getItems().add(personne);
             personnePreferences.getItems().add(personne);
+            echangePersonne1.getItems().add(personne);
+            echangePersonne2.getItems().add(personne);
         }
 
         actualiserRelations();
     }
 
-    // Actualiser l'affichage des relations
+    /**
+     * Met à jour l'affichage des relations symétriques dans la ListView dédiée.
+     */
     private void actualiserRelations() {
-
         listeRelations.getItems().clear();
 
         if (groupe == null) {
@@ -166,7 +214,6 @@ public class MainController {
 
         for (Personne personne : groupe.getPersonnes()) {
             for (Personne relation : personne.getRelations()) {
-
                 if (personne.getNom().compareTo(relation.getNom()) < 0) {
                     listeRelations.getItems().add(
                         personne.getNom() + " ↔ " + relation.getNom()
@@ -176,7 +223,9 @@ public class MainController {
         }
     }
 
-    // Ajouter une relation
+    /**
+     * Ajoute une relation symétrique "ne s'aiment pas" entre deux personnes sélectionnées.
+     */
     @FXML
     private void ajouterRelation() {
         try {
@@ -186,9 +235,7 @@ public class MainController {
             Personne p2 = personne2.getValue();
 
             if (p1 == null || p2 == null) {
-                throw new IllegalArgumentException(
-                    "Sélectionnez deux personnes."
-                );
+                throw new IllegalArgumentException("Sélectionnez deux personnes.");
             }
 
             if (p1 == p2) {
@@ -198,23 +245,23 @@ public class MainController {
             }
 
             if (p1.getRelations().contains(p2)) {
-                throw new IllegalArgumentException(
-                    "Cette relation existe déjà."
-                );
+                throw new IllegalArgumentException("Cette relation existe déjà.");
             }
 
             groupe.ajouterRelation(p1, p2);
-
             actualiserRelations();
-
-            messageRelations.setText("Relation ajoutée.");
+            messageRelations.setText(
+                "Relation ajoutée entre " + p1.getNom() + " et " + p2.getNom() + "."
+            );
 
         } catch (IllegalArgumentException e) {
             messageRelations.setText(e.getMessage());
         }
     }
 
-    // Enregistrer les préférences
+    /**
+     * Enregistre l'ordre de préférence des chambres pour la personne sélectionnée.
+     */
     @FXML
     private void enregistrerPreferences() {
         if (groupe == null) {
@@ -223,47 +270,65 @@ public class MainController {
         }
 
         Personne personne = personnePreferences.getValue();
-
         if (personne == null) {
             messagePreferences.setText("Sélectionnez une personne.");
             return;
         }
 
         try {
-            String[] chambres = ordrePreferences.getText().split(",");
-            Map<Integer, Integer> preferences = new HashMap<>();
+            String saisie = ordrePreferences.getText().trim();
+            if (saisie.isEmpty()) {
+                throw new IllegalArgumentException("Veuillez saisir l'ordre des chambres.");
+            }
 
+            // Accepte les séparateurs virgule ou espace
+            String[] chambres = saisie.split("[,\\s]+");
+            if (chambres.length != groupe.getNombreChambres()) {
+                throw new IllegalArgumentException(
+                    "Vous devez classer exactement " + groupe.getNombreChambres() + " chambres."
+                );
+            }
+
+            Map<Integer, Integer> preferences = new HashMap<>();
             for (int i = 0; i < chambres.length; i++) {
                 int chambre = Integer.parseInt(chambres[i].trim());
                 preferences.put(chambre, i + 1);
             }
 
             personne.definirPreferences(preferences);
-
             messagePreferences.setText(
-                "Préférences enregistrées pour " + personne.getNom()
+                "Préférences enregistrées pour " + personne.getNom() + "."
             );
 
-        } catch (Exception e) {
-            messagePreferences.setText(
-                "Erreur : vérifiez l'ordre des chambres."
-            );
+        } catch (NumberFormatException e) {
+            messagePreferences.setText("Erreur : saisissez uniquement des numéros de chambres valides.");
+        } catch (IllegalArgumentException e) {
+            messagePreferences.setText("Erreur : " + e.getMessage());
         }
     }
 
-    // Vérifier les préférences de toutes les personnes
+    /**
+     * Vérifie que le groupe existe et que chaque personne a des préférences complètes.
+     *
+     * @throws IllegalArgumentException si le groupe est absent ou si des préférences manquent
+     */
     private void verifierPreferencesCompletes() {
-
         verifierGroupe();
 
-        if (!groupe.verifierPreferences().isEmpty()) {
+        List<Personne> incompletes = groupe.verifierPreferences();
+        if (!incompletes.isEmpty()) {
+            String noms = incompletes.stream()
+                .map(Personne::getNom)
+                .collect(Collectors.joining(", "));
             throw new IllegalArgumentException(
-                "Certaines personnes n'ont pas encore défini leurs préférences."
+                "Préférences manquantes ou incomplètes pour : " + noms + "."
             );
         }
     }
 
-    // Sauvegarder le groupe
+    /**
+     * Sauvegarde le groupe courant dans un fichier texte choisi par l'utilisateur.
+     */
     @FXML
     private void sauvegarderGroupe() {
         if (groupe == null) {
@@ -271,56 +336,73 @@ public class MainController {
             return;
         }
 
-        try {
-            gestionFichier.sauvegarder(groupe, FICHIER_SAUVEGARDE);
+        Window fenetre = ecranConfiguration.getScene().getWindow();
+        FileChooser fileChooser = creerFileChooser("Sauvegarder le groupe");
+        fileChooser.setInitialFileName("groupe.txt");
+        File fichier = fileChooser.showSaveDialog(fenetre);
 
-            messageConfiguration.setText(
-                "Groupe sauvegardé avec succès dans groupe.txt."
-            );
-
-        } catch (Exception e) {
-            messageConfiguration.setText(
-                "Erreur lors de la sauvegarde : " + e.getMessage()
-            );
+        if (fichier != null) {
+            try {
+                gestionFichier.sauvegarder(groupe, fichier.getAbsolutePath());
+                messageConfiguration.setText(
+                    "Groupe sauvegardé dans : " + fichier.getName()
+                );
+            } catch (IOException | IllegalArgumentException e) {
+                messageConfiguration.setText(
+                    "Erreur lors de la sauvegarde : " + e.getMessage()
+                );
+            }
         }
     }
 
-    // Charger un groupe
+    /**
+     * Charge un groupe depuis un fichier texte choisi par l'utilisateur.
+     */
     @FXML
     private void chargerGroupe() {
-        try {
-            groupe = gestionFichier.charger(FICHIER_SAUVEGARDE);
+        Window fenetre = ecranConfiguration.getScene().getWindow();
+        FileChooser fileChooser = creerFileChooser("Charger un groupe");
+        File fichier = fileChooser.showOpenDialog(fenetre);
 
-            nombrePersonnes.setText(
-                String.valueOf(groupe.getNombreChambres())
-            );
-
-            actualiserPersonnes();
-
-            messageConfiguration.setText("Groupe chargé avec succès.");
-
-        } catch (Exception e) {
-            messageConfiguration.setText(
-                "Impossible de charger le fichier : " + e.getMessage()
-            );
+        if (fichier != null) {
+            try {
+                groupe = gestionFichier.charger(fichier.getAbsolutePath());
+                affectationCourante = null;
+                nombrePersonnes.setText(String.valueOf(groupe.getNombreChambres()));
+                actualiserPersonnes();
+                listeResultat.getItems().clear();
+                messageResultat.setText("");
+                messageConfiguration.setText(
+                    "Groupe chargé depuis : " + fichier.getName()
+                );
+            } catch (IOException | IllegalArgumentException e) {
+                messageConfiguration.setText(
+                    "Impossible de charger le fichier : " + e.getMessage()
+                );
+            }
         }
     }
 
-    // Configuration du sélecteur de fichiers
-    private FileChooser creerFileChooser() {
-
+    /**
+     * Configure un sélecteur de fichiers filtré sur les fichiers texte.
+     *
+     * @param titre le titre de la boîte de dialogue
+     * @return le FileChooser configuré
+     */
+    private FileChooser creerFileChooser(String titre) {
         FileChooser choix = new FileChooser();
-
+        choix.setTitle(titre);
         choix.getExtensionFilters().add(
-            new FileChooser.ExtensionFilter(
-                "Fichiers texte", "*.txt"
-            )
+            new FileChooser.ExtensionFilter("Fichiers texte", "*.txt")
         );
-
         return choix;
     }
 
-    // Vérifier qu'un groupe existe
+    /**
+     * Vérifie qu'un groupe a bien été créé.
+     *
+     * @throws IllegalArgumentException si aucun groupe n'est initialisé
+     */
     private void verifierGroupe() {
         if (groupe == null) {
             throw new IllegalArgumentException(
@@ -329,27 +411,78 @@ public class MainController {
         }
     }
 
+    /**
+     * Génère une première affectation via l'algorithme naïf et bascule vers l'écran Résultat.
+     */
     @FXML
     private void genererAffectation() {
-        if (groupe == null) {
-            messageAffectation.setText("Veuillez d'abord créer un groupe.");
-            return;
-        }
+        try {
+            verifierPreferencesCompletes();
 
-        if (!groupe.verifierPreferences().isEmpty()) {
-            messageAffectation.setText(
-                "Veuillez enregistrer les préférences de toutes les personnes."
-            );
-            return;
-        }
+            affectationCourante = algorithmeNaif.genererAffectation(groupe);
+            actualiserResultat();
+            messageAffectation.setText("Affectation générée avec succès.");
+            afficherEcran(ecranResultat);
 
-        messageAffectation.setText(
-            "Le groupe est prêt. L'algorithme sera connecté ici."
-        );
+        } catch (IllegalArgumentException e) {
+            messageAffectation.setText(e.getMessage());
+        }
     }
 
+    /**
+     * Échange manuellement les chambres de deux personnes sélectionnées et recalcule le coût.
+     */
+    @FXML
+    private void echangerChambres() {
+        if (affectationCourante == null) {
+            messageResultat.setText("Générez d'abord une affectation.");
+            return;
+        }
+
+        Personne p1 = echangePersonne1.getValue();
+        Personne p2 = echangePersonne2.getValue();
+
+        if (p1 == null || p2 == null) {
+            messageResultat.setText("Sélectionnez deux personnes pour l'échange.");
+            return;
+        }
+
+        if (p1 == p2) {
+            messageResultat.setText("Sélectionnez deux personnes différentes.");
+            return;
+        }
+
+        affectationCourante.echangerChambres(p1, p2);
+        actualiserResultat();
+    }
+
+    /**
+     * Met à jour la liste des affectations au format "Personne:Chambre" et le coût de jalousie.
+     */
+    private void actualiserResultat() {
+        listeResultat.getItems().clear();
+
+        if (groupe == null || affectationCourante == null) {
+            return;
+        }
+
+        for (Personne p : groupe.getPersonnes()) {
+            Integer chambre = affectationCourante.getChambre(p);
+            String statutJalousie = CalculJalousie.estJalouse(p, affectationCourante)
+                ? " (jalouse)"
+                : "";
+            listeResultat.getItems().add(p.getNom() + ":" + chambre + statutJalousie);
+        }
+
+        int cout = CalculJalousie.calculerCout(affectationCourante);
+        messageResultat.setText("Nombre de personnes jalouses (coût) : " + cout);
+    }
+
+    /**
+     * Initialise le contrôleur après le chargement du fichier FXML.
+     */
     @FXML
     private void initialize() {
-        // Hint: initialize() will be called when the associated FXML has been completely loaded.
+        // Initialisation gérée à la création ou au chargement d'un groupe
     }
 }

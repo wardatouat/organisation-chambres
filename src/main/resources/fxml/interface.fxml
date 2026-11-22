@@ -1,9 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?><?import javafx.scene.control.ListView?>
-<?import javafx.scene.control.ComboBox?><?import javafx.scene.layout.StackPane?>
-
-
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/23"
             xmlns:fx="http://javafx.com/fxml/1"
@@ -42,11 +48,12 @@
                 <ListView fx:id="listePersonnes" prefHeight="250"/>
                 <Label fx:id="messageConfiguration" wrapText="true"/>
 
-                <Button text="Sauvegarder"
-                        onAction="#sauvegarderGroupe"/>
-
-                <Button text="Charger"
-                        onAction="#chargerGroupe"/>
+                <HBox spacing="12">
+                    <Button text="Sauvegarder"
+                            onAction="#sauvegarderGroupe"/>
+                    <Button text="Charger"
+                            onAction="#chargerGroupe"/>
+                </HBox>
             </VBox>
 
             <!-- RELATIONS -->
@@ -91,11 +98,11 @@
 
             <!-- AFFECTATION -->
             <VBox fx:id="ecranAffectation" spacing="18"
-                visible="false" managed="false">
+                  visible="false" managed="false">
 
                 <Label text="Générer une affectation" styleClass="title"/>
                 <Label text="Vérifiez que toutes les préférences sont enregistrées avant de lancer l'algorithme."
-                    styleClass="subtitle"/>
+                       styleClass="subtitle"/>
 
                 <Button text="Générer l'affectation"
                         onAction="#genererAffectation"
@@ -106,12 +113,21 @@
 
             <!-- RESULTAT -->
             <VBox fx:id="ecranResultat" spacing="18"
-                visible="false" managed="false">
+                  visible="false" managed="false">
 
                 <Label text="Résultat de l'affectation" styleClass="title"/>
-                <Label text="Voici la répartition des chambres." styleClass="subtitle"/>
+                <Label text="Voici la répartition des chambres et le nombre de personnes jalouses." styleClass="subtitle"/>
 
-                <ListView fx:id="listeResultat" prefHeight="350"/>
+                <ListView fx:id="listeResultat" prefHeight="260"/>
+
+                <Label text="Échanger manuellement les chambres de deux personnes :" styleClass="section-title"/>
+                <HBox spacing="12">
+                    <ComboBox fx:id="echangePersonne1" prefWidth="140"/>
+                    <ComboBox fx:id="echangePersonne2" prefWidth="140"/>
+                    <Button text="Échanger"
+                            onAction="#echangerChambres"
+                            styleClass="primary-button"/>
+                </HBox>
 
                 <Label fx:id="messageResultat" wrapText="true"/>
             </VBox>
