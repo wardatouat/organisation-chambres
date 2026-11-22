@@ -1,67 +1,238 @@
+/* ==========================================================================
+   THÈME SOMBRE MODERNE - ORGANISATION DES CHAMBRES
+   ========================================================================== */
 
 .root {
     -fx-background-color: #121318;
-    -fx-font-family: "Segoe UI";
+    background-color: #121318;
+    -fx-font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    -fx-font-size: 14px;
 }
 
+/* --- BARRE LATÉRALE (SIDEBAR) --- */
 .sidebar {
-    -fx-background-color: #1C1D26;
-    -fx-padding: 25;
+    -fx-background-color: #181922;
+    -fx-padding: 28 20;
+    -fx-border-color: #262836;
+    -fx-border-width: 0 1 0 0;
 }
 
 .logo {
-    -fx-text-fill: #D75B7B;
-    -fx-font-size: 25px;
+    -fx-text-fill: #E05A7A;
+    -fx-font-size: 26px;
     -fx-font-weight: bold;
+    -fx-letter-spacing: 2px;
+    -fx-padding: 0 0 6 4;
 }
 
+.separator .line {
+    -fx-border-color: #2A2C3B;
+    -fx-border-width: 1 0 0 0;
+}
+
+.sidebar .button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #B4B7C9;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 12 16;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.sidebar .button:hover {
+    -fx-background-color: #252736;
+    -fx-text-fill: #FFFFFF;
+}
+
+.sidebar .button:focused {
+    -fx-background-color: rgba(168, 50, 80, 0.22);
+    -fx-text-fill: #F27996;
+    -fx-border-color: #A83250;
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 0 8 8 0;
+}
+
+/* --- ZONE DE CONTENU --- */
 .content {
-    -fx-padding: 40;
+    -fx-padding: 40 48;
+    -fx-background-color: #121318;
 }
 
 .title {
     -fx-text-fill: #FFFFFF;
-    -fx-font-size: 27px;
+    -fx-font-size: 28px;
     -fx-font-weight: bold;
 }
 
 .section-title {
-    -fx-text-fill: #FFFFFF;
-    -fx-font-size: 19px;
+    -fx-text-fill: #F1F2F6;
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
+    -fx-padding: 8 0 0 0;
 }
 
 .subtitle {
-    -fx-text-fill: #999BAA;
-    -fx-font-size: 13px;
+    -fx-text-fill: #8E92A4;
+    -fx-font-size: 14px;
+    -fx-padding: 0 0 8 0;
 }
 
 .label {
-    -fx-text-fill: #E8E8ED;
+    -fx-text-fill: #D8DAE5;
 }
 
+/* --- BOUTONS --- */
 .button {
-    -fx-background-color: #292A36;
-    -fx-text-fill: white;
-    -fx-padding: 10 15;
+    -fx-background-color: #242634;
+    -fx-text-fill: #F1F2F6;
+    -fx-font-weight: 600;
+    -fx-padding: 10 18;
+    -fx-background-radius: 8;
+    -fx-border-color: #323548;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
     -fx-cursor: hand;
 }
 
 .button:hover {
-    -fx-background-color: #41414F;
+    -fx-background-color: #313447;
+    -fx-border-color: #464A63;
+}
+
+.button:pressed {
+    -fx-background-color: #1D1F2B;
 }
 
 .primary-button {
     -fx-background-color: #A83250;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #C44263;
 }
 
 .primary-button:hover {
-    -fx-background-color: #C04463;
+    -fx-background-color: #BF3B5D;
+    -fx-border-color: #DC5879;
 }
 
+.primary-button:pressed {
+    -fx-background-color: #8F2842;
+}
+
+/* --- CHAMPS DE SAISIE (TEXTFIELD) --- */
 .text-field {
-    -fx-background-color: #292A36;
-    -fx-text-fill: white;
-    -fx-prompt-text-fill: #858593;
+    -fx-background-color: #1C1E29;
+    -fx-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: #6C7086;
+    -fx-padding: 10 14;
+    -fx-background-radius: 8;
+    -fx-border-color: #2E3142;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+}
+
+.text-field:focused {
+    -fx-border-color: #A83250;
+    -fx-background-color: #212330;
+}
+
+/* --- MENUS DÉROULANTS (COMBOBOX) --- */
+.combo-box {
+    -fx-background-color: #1C1E29;
+    -fx-border-color: #2E3142;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 4 8;
+    -fx-cursor: hand;
+}
+
+.combo-box:hover {
+    -fx-border-color: #464A63;
+}
+
+.combo-box:focused {
+    -fx-border-color: #A83250;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #F1F2F6;
+    -fx-padding: 4 8;
+}
+
+.combo-box .arrow-button .arrow {
+    -fx-background-color: #999BAA;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #1C1E29;
+    -fx-border-color: #2E3142;
+    -fx-border-radius: 6;
     -fx-background-radius: 6;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: #1C1E29;
+    -fx-text-fill: #E8E8ED;
+    -fx-padding: 8 12;
+}
+
+.combo-box-popup .list-cell:hover,
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: #A83250;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* --- LISTES (LISTVIEW) - FINI LE FOND BLANC ! --- */
+.list-view {
+    -fx-background-color: #181922;
+    -fx-border-color: #2A2C3B;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 6;
+}
+
+.list-view .virtual-flow .clipped-container .sheet .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #E8E8ED;
+    -fx-padding: 10 14;
+    -fx-background-radius: 6;
+    -fx-font-size: 14px;
+}
+
+.list-view .virtual-flow .clipped-container .sheet .list-cell:filled:even {
+    -fx-background-color: rgba(255, 255, 255, 0.02);
+}
+
+.list-view .virtual-flow .clipped-container .sheet .list-cell:filled:hover {
+    -fx-background-color: #252736;
+}
+
+.list-view .virtual-flow .clipped-container .sheet .list-cell:filled:selected {
+    -fx-background-color: rgba(168, 50, 80, 0.35);
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+/* --- BARRES DE DÉFILEMENT (SCROLLBAR) DISCRÈTES --- */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #323548;
+    -fx-background-radius: 6;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #4A4E69;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-opacity: 0;
+    -fx-padding: 0;
 }
