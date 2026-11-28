@@ -13,7 +13,7 @@ import service.AlgorithmeNaif;
 import service.CalculJalousie;
 
 /**
- * Interface utilisateur en mode console permettant de configurer un groupe,
+ * Classe Menu: Interface utilisateur en mode console permettant de configurer un groupe,
  * de simuler une affectation de chambres et de calculer son coût de jalousie.
  */
 public class Menu {
@@ -75,7 +75,7 @@ public class Menu {
     }
 
     /**
-     * Gère la boucle de saisie des relations et des préférences du groupe.
+     * Utiliser pour la boucle de saisie des relations et des preferences du groupe.
      */
     private void gererConfiguration() {
         boolean fini = false;
@@ -95,7 +95,7 @@ public class Menu {
                 case 1 -> saisirRelation();
                 case 2 -> saisirPreferences();
                 case 3 -> fini = terminerConfiguration();
-                default -> System.out.println("Choix incorrect, entrez uniquement 1, 2 ou 3.");
+                default -> System.err.println("Choix incorrect, entrez uniquement 1, 2 ou 3.");
             }
         }
     }
@@ -119,9 +119,9 @@ public class Menu {
 
         try {
             groupe.ajouterRelation(p1, p2);
-            System.out.println("Relation ajoutée entre " + p1.getNom() + " et " + p2.getNom() + ".");
+            System.out.println("Relation avec " + p1.getNom() + " et " + p2.getNom() + ".");
         } catch (IllegalArgumentException e) {
-            System.out.println("Erreur : " + e.getMessage());
+            System.err.println("Erreur : " + e.getMessage());
         }
     }
 

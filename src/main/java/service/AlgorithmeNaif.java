@@ -1,3 +1,4 @@
+//AlgorithmeNaif: Chaque personne recoit sa chambre libre, dans l'ordre crée
 package service;
 
 import model.*;

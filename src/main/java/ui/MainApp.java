@@ -1,4 +1,4 @@
-
+//classe faite pour pouvoir utiliser l'interface graphique JavaFX, qui ouvre l'application.
 package ui;
 
 import javafx.application.Application;
