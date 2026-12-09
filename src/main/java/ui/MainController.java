@@ -15,13 +15,12 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
-
 import model.Affectation;
 import model.Groupe;
 import model.Personne;
-import service.AlgorithmeNaif;
 import service.CalculJalousie;
 import service.GestionFichier;
+import service.OptimiseurChambres;
 
 /**
  * Contrôleur principal de l'interface graphique JavaFX pour l'organisation des chambres.
@@ -80,8 +79,8 @@ public class MainController {
     private Affectation affectationCourante;
     /** Service de lecture et sauvegarde de fichiers. */
     private final GestionFichier gestionFichier = new GestionFichier();
-    /** Algorithme d'affectation initiale. */
-    private final AlgorithmeNaif algorithmeNaif = new AlgorithmeNaif();
+    /** Algorithme d'optimisation des affectations. */
+    private final OptimiseurChambres optimiseur = new OptimiseurChambres();
 
     /**
      * Affiche l'écran demandé et masque les autres écrans du StackPane.
@@ -157,6 +156,7 @@ public class MainController {
                 String nom = String.valueOf((char) ('A' + i));
                 groupe.ajouterPersonne(new Personne(nom));
             }
+            groupe.initialiserChambresParDefaut();
 
             actualiserPersonnes();
             listeResultat.getItems().clear();
@@ -260,7 +260,8 @@ public class MainController {
     }
 
     /**
-     * Enregistre l'ordre de préférence des chambres pour la personne sélectionnée.
+     * Enregistre l'ordre de préférence des chambres (numériques ou alphanumériques)
+     * pour la personne sélectionnée.
      */
     @FXML
     private void enregistrerPreferences() {
@@ -281,7 +282,6 @@ public class MainController {
                 throw new IllegalArgumentException("Veuillez saisir l'ordre des chambres.");
             }
 
-            // Accepte les séparateurs virgule ou espace
             String[] chambres = saisie.split("[,\\s]+");
             if (chambres.length != groupe.getNombreChambres()) {
                 throw new IllegalArgumentException(
@@ -289,9 +289,12 @@ public class MainController {
                 );
             }
 
-            Map<Integer, Integer> preferences = new HashMap<>();
+            Map<String, Integer> preferences = new HashMap<>();
             for (int i = 0; i < chambres.length; i++) {
-                int chambre = Integer.parseInt(chambres[i].trim());
+                String chambre = chambres[i].trim();
+                if (!groupe.getChambres().isEmpty() && !groupe.contientChambre(chambre)) {
+                    throw new IllegalArgumentException("Chambre inconnue : " + chambre);
+                }
                 preferences.put(chambre, i + 1);
             }
 
@@ -300,8 +303,6 @@ public class MainController {
                 "Préférences enregistrées pour " + personne.getNom() + "."
             );
 
-        } catch (NumberFormatException e) {
-            messagePreferences.setText("Erreur : saisissez uniquement des numéros de chambres valides.");
         } catch (IllegalArgumentException e) {
             messagePreferences.setText("Erreur : " + e.getMessage());
         }
@@ -412,16 +413,16 @@ public class MainController {
     }
 
     /**
-     * Génère une première affectation via l'algorithme naïf et bascule vers l'écran Résultat.
+     * Génère une affectation optimisée et bascule vers l'écran Résultat.
      */
     @FXML
     private void genererAffectation() {
         try {
             verifierPreferencesCompletes();
 
-            affectationCourante = algorithmeNaif.genererAffectation(groupe);
+            affectationCourante = optimiseur.optimiser(groupe, 30);
             actualiserResultat();
-            messageAffectation.setText("Affectation générée avec succès.");
+            messageAffectation.setText("Affectation optimisée générée avec succès.");
             afficherEcran(ecranResultat);
 
         } catch (IllegalArgumentException e) {
@@ -467,7 +468,7 @@ public class MainController {
         }
 
         for (Personne p : groupe.getPersonnes()) {
-            Integer chambre = affectationCourante.getChambre(p);
+            String chambre = affectationCourante.getChambre(p);
             String statutJalousie = CalculJalousie.estJalouse(p, affectationCourante)
                 ? " (jalouse)"
                 : "";

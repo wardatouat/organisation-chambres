@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import model.Groupe;
 import model.Personne;
@@ -35,7 +36,7 @@ public class GestionFichier {
                 writer.write("PREFERENCES=");
                 boolean premiere = true;
 
-                for (Map.Entry<Integer, Integer> entree :
+                for (Entry<String, Integer> entree :
                         personne.getPreferences().entrySet()) {
 
                     if (!premiere) {
@@ -78,7 +79,7 @@ public class GestionFichier {
             String ligne;
             Personne personneActuelle = null;
 
-            Map<Personne, Map<Integer, Integer>> preferencesEnAttente =
+                Map<Personne, Map<String, Integer>> preferencesEnAttente =
                     new HashMap<>();
 
             while ((ligne = reader.readLine()) != null) {
@@ -111,7 +112,7 @@ public class GestionFichier {
                                         "Format de préférence invalide.");
                             }
 
-                            int chambre = Integer.parseInt(valeurs[0]);
+                            String chambre = valeurs[0];
                             int rang = Integer.parseInt(valeurs[1]);
 
                             preferencesEnAttente.get(personneActuelle)
@@ -141,7 +142,7 @@ public class GestionFichier {
             }
 
             // Application des préférences après lecture complète
-            for (Map.Entry<Personne, Map<Integer, Integer>> entree :
+                for (Map.Entry<Personne, Map<String, Integer>> entree :
                     preferencesEnAttente.entrySet()) {
 
                 if (!entree.getValue().isEmpty()) {
