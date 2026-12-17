@@ -62,7 +62,6 @@ public class GestionFichier {
                 writer.newLine();
             }
 
-            // on n'écrit chaque relation qu'une fois, dans l'ordre alphabétique
             // on écrit chaque relation uniquement une fois, dans l'ordre alphabétique
             for (Personne personne : groupe.getPersonnes()) {
 
@@ -259,7 +258,7 @@ public class GestionFichier {
      * Lit une ligne preferences(personne,chambre1,...,chambreN). et enregistre
      * les préférences de la personne, de la chambre préférée à la moins préférée.
      *
-     * @param regroupe le groupe en construction
+     * @param groupe est le groupe en construction
      * @param arguments les élems écrits entre parenthèses
      * @param numeroLigne le num de la ligne lue
      * @throws IOException utilisé si la ligne est incorrecte ou si une chambre est inconnue ou en double
