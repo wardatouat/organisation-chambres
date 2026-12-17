@@ -1,25 +1,38 @@
-
 package service;
-
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
-
 import model.Groupe;
 import model.Personne;
-
+/**
+ * Lire et sauvegarder les groupes dans un fichier
+ */
 public class GestionFichier {
 
-    // Sauvegarder un groupe dans un fichier texte
+    /** Début des messages d'erreur, suivi du numéro de ligne. */
+    private static final String PREFIXE_ERREUR = "Ligne ";
+    /** Nombre de mots-clés autorisés dans le fichier. */
+    private static final int NB_MOTS_CLES = 4;
+
+    /**
+     * Sauvegarde un groupe dans un fichier texte.
+     *
+     * @param groupe le groupe à sauvegarder
+     * @param chemin le chemin du fichier de sauvegarde
+     * @throws IOException si l'écriture du fichier échoue
+     * @throws IllegalArgumentException si le groupe ou le chemin n'est pas valide
+     */
     public void sauvegarder(Groupe groupe, String chemin) throws IOException {
 
         if (groupe == null || chemin == null || chemin.isBlank()) {
-            throw new IllegalArgumentException("Paramètres invalides.");
+            throw new IllegalArgumentException("Parametres invalide.");
         }
 
         try (BufferedWriter writer = Files.newBufferedWriter(Path.of(chemin))) {
@@ -27,7 +40,6 @@ public class GestionFichier {
             writer.write("NOMBRE=" + groupe.getPersonnes().size());
             writer.newLine();
 
-            // Sauvegarde des personnes et de leurs préférences
             for (Personne personne : groupe.getPersonnes()) {
 
                 writer.write("PERSONNE=" + personne.getNom());
@@ -36,7 +48,7 @@ public class GestionFichier {
                 writer.write("PREFERENCES=");
                 boolean premiere = true;
 
-                for (Entry<String, Integer> entree :
+                for (Map.Entry<String, Integer> entree :
                         personne.getPreferences().entrySet()) {
 
                     if (!premiere) {
@@ -50,7 +62,8 @@ public class GestionFichier {
                 writer.newLine();
             }
 
-            // Sauvegarde des relations
+            // on n'écrit chaque relation qu'une fois, dans l'ordre alphabétique
+            // on écrit chaque relation uniquement une fois, dans l'ordre alphabétique
             for (Personne personne : groupe.getPersonnes()) {
 
                 for (Personne relation : personne.getRelations()) {
@@ -65,97 +78,268 @@ public class GestionFichier {
         }
     }
 
-    // Charger un groupe depuis un fichier
+    /**
+     * Lit un fichier texte décrivant un groupe et vérifie qu'il respecte le format du sujet.
+     *
+     * @param chemin le chemin du fichier à lire
+     * @return le groupe construit à partir du fichier
+     * @throws FileNotFoundException si le fichier n'existe pas
+     * @throws IOException si le fichier contient une erreur (avec le numéro de ligne)
+     */
     public Groupe charger(String chemin) throws IOException {
-
-        if (chemin == null || chemin.isBlank()) {
-            throw new IllegalArgumentException("Chemin invalide.");
-        }
-
         Groupe groupe = new Groupe("Groupe");
+        int numeroLigne = 0;
+        int etape = 0;
 
-        try (BufferedReader reader = Files.newBufferedReader(Path.of(chemin))) {
-
+        try (BufferedReader lecteur = new BufferedReader(new FileReader(chemin))) {
             String ligne;
-            Personne personneActuelle = null;
-
-                Map<Personne, Map<String, Integer>> preferencesEnAttente =
-                    new HashMap<>();
-
-            while ((ligne = reader.readLine()) != null) {
-
-                if (ligne.startsWith("PERSONNE=")) {
-
-                    String nom = ligne.substring("PERSONNE=".length());
-
-                    personneActuelle = new Personne(nom);
-                    groupe.ajouterPersonne(personneActuelle);
-
-                    preferencesEnAttente.put(
-                            personneActuelle, new HashMap<>());
-
-                } else if (ligne.startsWith("PREFERENCES=")) {
-
-                    if (personneActuelle == null) {
-                        throw new IOException("Préférences sans personne.");
-                    }
-
-                    String contenu = ligne.substring("PREFERENCES=".length());
-
-                    if (!contenu.isEmpty()) {
-                        for (String element : contenu.split(",")) {
-
-                            String[] valeurs = element.split(":");
-
-                            if (valeurs.length != 2) {
-                                throw new IOException(
-                                        "Format de préférence invalide.");
-                            }
-
-                            String chambre = valeurs[0];
-                            int rang = Integer.parseInt(valeurs[1]);
-
-                            preferencesEnAttente.get(personneActuelle)
-                                    .put(chambre, rang);
-                        }
-                    }
-
-                } else if (ligne.startsWith("RELATION=")) {
-
-                    String contenu = ligne.substring("RELATION=".length());
-                    String[] noms = contenu.split(",", 2);
-
-                    if (noms.length != 2) {
-                        throw new IOException("Format de relation invalide.");
-                    }
-
-                    Personne p1 = groupe.trouverPersonne(noms[0]);
-                    Personne p2 = groupe.trouverPersonne(noms[1]);
-
-                    if (p1 == null || p2 == null) {
-                        throw new IOException(
-                                "Personne inconnue dans une relation.");
-                    }
-
-                    groupe.ajouterRelation(p1, p2);
+            while ((ligne = lecteur.readLine()) != null) {
+                numeroLigne++;
+                ligne = ligne.trim();
+                if (ligne.isEmpty()) {
+                    continue;
                 }
-            }
 
-            // Application des préférences après lecture complète
-                for (Map.Entry<Personne, Map<String, Integer>> entree :
-                    preferencesEnAttente.entrySet()) {
-
-                if (!entree.getValue().isEmpty()) {
-                    entree.getKey().definirPreferences(entree.getValue());
+                if (!ligne.endsWith(").") || ligne.indexOf('(') == -1) {
+                    throw erreur(numeroLigne,
+                            "la ligne doit etre de la forme motcle(...). avec un point final.");
                 }
-            }
+                int position = ligne.indexOf('(');
+                String motCle = ligne.substring(0, position);
+                String contenu = ligne.substring(position + 1, ligne.length() - 2);
+                String[] arguments = contenu.split(",");
 
-        } catch (NumberFormatException e) {
-            throw new IOException("Une valeur numérique est invalide.", e);
-        } catch (IllegalArgumentException e) {
-            throw new IOException("Les données du fichier sont invalides.", e);
+                int rang = rangMotCle(motCle);
+                if (rang == -1) {
+                    throw erreur(numeroLigne, "mot-cle inconnu \"" + motCle
+                            + "\" (attendu : personne, chambre, deteste ou preferences).");
+                }
+                // ordre imposé par le sujet
+                if (rang < etape) {
+                    throw erreur(numeroLigne,
+                            "ordre non respecte (d'abord les personnes, puis les chambres, puis deteste, puis preferences).");
+                }
+                etape = rang;
+
+                for (int i = 0; i < arguments.length; i++) {
+                    arguments[i] = arguments[i].trim();
+                }
+                traiterElement(groupe, rang, arguments, numeroLigne);
+            }
+        }
+        verifierGroupe(groupe);
+        return groupe;
+    }
+
+    /**
+     * Construit une exception dont le message commence par le numéro de ligne.
+     *
+     * @param numeroLigne le numéro de la ligne où se trouve l'erreur
+     * @param message la description de l'erreur
+     * @return l'exception à lancer
+     */
+    private IOException erreur(int numeroLigne, String message) {
+        return new IOException(PREFIXE_ERREUR + numeroLigne + " : " + message);
+    }
+
+    /**
+     * Appelle la bonne méthode de lecture selon le mot-clé de la ligne.
+     *
+     * @param groupe le groupe en cours de construction
+     * @param rang le rang du mot-clé (0 personne, 1 chambre, 2 deteste, 3 preferences)
+     * @param arguments les éléments écrits entre parenthèses
+     * @param numeroLigne le numéro de la ligne lue
+     * @throws IOException si la ligne contient une erreur
+     */
+    private void traiterElement(Groupe groupe, int rang, String[] arguments, int numeroLigne) throws IOException {
+        switch (rang) {
+            case 0:
+                lirePersonne(groupe, arguments, numeroLigne);
+                break;
+            case 1:
+                lireChambre(groupe, arguments, numeroLigne);
+                break;
+            case 2:
+                lireDeteste(groupe, arguments, numeroLigne);
+                break;
+            default:
+                lirePreferences(groupe, arguments, numeroLigne);
+                break;
+        }
+    }
+
+    /**
+     * Vérifie le nombre d'éléments écrits entre parenthèses.
+     *
+     * @param arguments les éléments lus
+     * @param attendu le nombre d'éléments attendu
+     * @param numeroLigne le numéro de la ligne lue
+     * @throws IOException si le nombre d'éléments est incorrect
+     */
+    private void verifierNombreArguments(String[] arguments, int attendu, int numeroLigne) throws IOException {
+        if (arguments.length != attendu) {
+            throw erreur(numeroLigne, attendu
+                    + " element(s) attendu(s) entre parentheses, mais " + arguments.length + " trouve(s).");
+        }
+    }
+
+    /**
+     * Vérifie qu'un nom ne contient que des lettres et des chiffres.
+     *
+     * @param nom le nom à vérifier
+     * @param numeroLigne le numéro de la ligne lue
+     * @throws IOException si le nom contient d'autres caractères
+     */
+    private void verifierNom(String nom, int numeroLigne) throws IOException {
+        if (!nom.matches("[a-zA-Z0-9]+")) {
+            throw erreur(numeroLigne, "le nom \"" + nom
+                    + "\" est invalide (uniquement des lettres et des chiffres).");
+        }
+    }
+
+    /**
+     * Lit une ligne personne(nom). et ajoute la personne au groupe.
+     *
+     * @param groupe le groupe en cours de construction
+     * @param arguments les éléments écrits entre parenthèses
+     * @param numeroLigne le numéro de la ligne lue
+     * @throws IOException si la ligne est incorrecte ou si la personne existe déjà
+     */
+    private void lirePersonne(Groupe groupe, String[] arguments, int numeroLigne) throws IOException {
+        verifierNombreArguments(arguments, 1, numeroLigne);
+        String nom = arguments[0];
+        verifierNom(nom, numeroLigne);
+        if (groupe.trouverPersonne(nom) != null) {
+            throw erreur(numeroLigne, "la personne " + nom + " est deja definie.");
+        }
+        groupe.ajouterPersonne(new Personne(nom));
+    }
+
+    /**
+     * Lit une ligne chambre(nom). et ajoute la chambre au groupe.
+     *
+     * @param groupe le groupe en cours de construction
+     * @param arguments les éléments écrits entre parenthèses
+     * @param numeroLigne le numéro de la ligne lue
+     * @throws IOException si la ligne est incorrecte ou si la chambre existe déjà
+     */
+    private void lireChambre(Groupe groupe, String[] arguments, int numeroLigne) throws IOException {
+        verifierNombreArguments(arguments, 1, numeroLigne);
+        String nom = arguments[0];
+        verifierNom(nom, numeroLigne);
+        if (groupe.contientChambre(nom)) {
+            throw erreur(numeroLigne, "la chambre " + nom + " est deja definie.");
+        }
+        groupe.ajouterChambre(nom);
+    }
+
+    /**
+     * Lit une ligne deteste(p1,p2). et ajoute la relation entre les deux personnes.
+     *
+     * @param groupe le groupe en cours de construction
+     * @param arguments les éléments écrits entre parenthèses
+     * @param numeroLigne le numéro de la ligne lue
+     * @throws IOException si une personne est inconnue ou si la relation existe déjà
+     */
+    private void lireDeteste(Groupe groupe, String[] arguments, int numeroLigne) throws IOException {
+        verifierNombreArguments(arguments, 2, numeroLigne);
+        Personne p1 = trouverPersonneDefinie(groupe, arguments[0], numeroLigne);
+        Personne p2 = trouverPersonneDefinie(groupe, arguments[1], numeroLigne);
+        if (p1 == p2) {
+            throw erreur(numeroLigne, "une personne ne peut pas se detester elle-meme.");
+        }
+        if (p1.getRelations().contains(p2)) {
+            throw erreur(numeroLigne, "la relation entre " + p1.getNom()
+                    + " et " + p2.getNom() + " est deja definie.");
+        }
+        groupe.ajouterRelation(p1, p2);
+    }
+
+    /**
+     * Lit une ligne preferences(personne,chambre1,...,chambreN). et enregistre
+     * les préférences de la personne, de la chambre préférée à la moins préférée.
+     *
+     * @param regroupe le groupe en construction
+     * @param arguments les élems écrits entre parenthèses
+     * @param numeroLigne le num de la ligne lue
+     * @throws IOException utilisé si la ligne est incorrecte ou si une chambre est inconnue ou en double
+     */
+    private void lirePreferences(Groupe groupe, String[] arguments, int numeroLigne) throws IOException {
+        int n = groupe.getPersonnes().size();
+        verifierNombreArguments(arguments, n + 1, numeroLigne);
+        Personne personne = trouverPersonneDefinie(groupe, arguments[0], numeroLigne);
+        if (!personne.getPreferences().isEmpty()) {
+            throw erreur(numeroLigne, "les preferences de "
+                    + personne.getNom() + " sont deja definies.");
         }
 
-        return groupe;
+        Map<String, Integer> preferences = new HashMap<>();
+        for (int i = 1; i < arguments.length; i++) {
+            String chambre = arguments[i];
+            if (!groupe.contientChambre(chambre)) {
+                throw erreur(numeroLigne, "la chambre " + chambre + " n'est pas definie.");
+            }
+            if (preferences.containsKey(chambre)) {
+                throw erreur(numeroLigne, "la chambre " + chambre + " apparait deux fois.");
+            }
+            preferences.put(chambre, i);
+        }
+        personne.definirPreferences(preferences);
+    }
+
+    /**
+     * Cherche si une personne est déja définie dans le groupe.
+     *
+     * @param groupe le groupe en cours de construction
+     * @param nom le nom de la personne cherchée
+     * @param numeroLigne le numéro de la ligne lue
+     * @return la personne trouvée
+     * @throws IOException si la personne n'a pas été définie
+     */
+    private Personne trouverPersonneDefinie(Groupe groupe, String nom, int numeroLigne) throws IOException {
+        Personne personne = groupe.trouverPersonne(nom);
+        if (personne == null) {
+            throw erreur(numeroLigne, "la personne " + nom + " n'est pas definie.");
+        }
+        return personne;
+    }
+
+    /**
+     * Vérifie, à la fin de la lecture, que le groupe est complet : au moins une personne,
+     * autant de personnes que de chambres, et des préférences pour tout le monde.
+     *
+     * @param groupe le groupe lu
+     * @throws IOException si le groupe est incomplet
+     */
+    private void verifierGroupe(Groupe groupe) throws IOException {
+        int nbPersonnes = groupe.getPersonnes().size();
+        int nbChambres = groupe.getChambres().size();
+        if (nbPersonnes == 0) {
+            throw new IOException("Le fichier ne contient aucune personne.");
+        }
+        if (nbPersonnes != nbChambres) {
+            throw new IOException("Le fichier contient " + nbPersonnes + " personne(s) et "
+                    + nbChambres + " chambre(s) : il en faut autant.");
+        }
+        List<Personne> incompletes = groupe.verifierPreferences();
+        if (!incompletes.isEmpty()) {
+            throw new IOException("Preferences manquantes pour : " + incompletes);
+        }
+    }
+
+    /**
+     * Donne la position d'un mot clé suivant l'ordre.
+     *
+     * @param motCle le mot-clé lu au début de la ligne
+     * @return 0 pour personne, 1 pour chambre, 2 pour deteste, 3 pour preferences, sinon -1 
+     */
+    private int rangMotCle(String motCle) {
+        Map<String, Integer> rangs = new HashMap<>();
+        rangs.put("personne", 0);
+        rangs.put("chambre", 1);
+        rangs.put("deteste", 2);
+        rangs.put("preferences", 3);
+        assert rangs.size() == NB_MOTS_CLES;
+        return rangs.getOrDefault(motCle, -1);
     }
 }
