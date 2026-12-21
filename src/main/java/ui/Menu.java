@@ -385,7 +385,7 @@ public class Menu {
         }
 
         try {
-            gestionFichier.sauvegarder(groupe, fichierSortie);
+            gestionFichier.sauvegarder(groupe, affectation, fichierSortie);
             System.out.println("Solution sauvegardée dans : " + fichierSortie);
         } catch (IOException | IllegalArgumentException e) {
             System.out.println("Erreur lors de la sauvegarde : " + e.getMessage());

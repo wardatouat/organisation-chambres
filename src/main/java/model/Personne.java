@@ -209,6 +209,12 @@ public class Personne {
         return rang1 < rang2;
     }
 
+    /**
+     * Compare deux personnes à partir de leur nom.
+     *
+     * @param o l'objet à comparer
+     * @return {@code true} si les deux personnes portent le même nom, {@code false} sinon
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -220,10 +226,21 @@ public class Personne {
         return Objects.equals(nom, autre.nom);
     }
 
+    /**
+     * Calcule le code de hachage de la personne à partir de son nom.
+     *
+     * @return le code de hachage
+     */
     @Override
     public int hashCode() {
         return Objects.hash(nom);
-    }
+    }   
+
+    /**
+     * Retourne le nom de la personne.
+     *
+     * @return la représentation textuelle de la personne
+     */
 
     @Override
     public String toString() {

@@ -1,11 +1,21 @@
-//AlgorithmeNaif: Chaque personne recoit sa chambre libre, dans l'ordre crée
 package service;
 
 import model.Affectation;
 import model.Groupe;
 import model.Personne;
 
+/**
+ * Implémente l'algorithme de construction naïve décrit dans le sujet :
+ * chaque personne reçoit, dans l'ordre du groupe, sa chambre préférée encore libre.
+ */
 public class AlgorithmeNaif {
+
+    /**
+     * Génère une affectation initiale de manière gloutonne (sans tenir compte des relations).
+     *
+     * @param groupe le groupe contenant les personnes, les chambres et les préférences
+     * @return l'affectation initiale générée
+     */
     public Affectation genererAffectation(Groupe groupe) {
         Affectation a = new Affectation(groupe);
         for (Personne p : groupe.getPersonnes()) {

@@ -328,12 +328,16 @@ public class MainController {
     }
 
     /**
-     * Sauvegarde le groupe courant dans un fichier texte choisi par l'utilisateur.
+     * Sauvegarde le groupe courant et son affectation dans un fichier texte choisi par l'utilisateur.
      */
     @FXML
     private void sauvegarderGroupe() {
         if (groupe == null) {
             messageConfiguration.setText("Aucun groupe à sauvegarder.");
+            return;
+        }
+        if (affectationCourante == null) {
+            messageConfiguration.setText("Générez d'abord une affectation avant de sauvegarder.");
             return;
         }
 
@@ -344,7 +348,7 @@ public class MainController {
 
         if (fichier != null) {
             try {
-                gestionFichier.sauvegarder(groupe, fichier.getAbsolutePath());
+                gestionFichier.sauvegarder(groupe, affectationCourante, fichier.getAbsolutePath());
                 messageConfiguration.setText(
                     "Groupe sauvegardé dans : " + fichier.getName()
                 );
@@ -355,7 +359,7 @@ public class MainController {
             }
         }
     }
-
+    
     /**
      * Charge un groupe depuis un fichier texte choisi par l'utilisateur.
      */

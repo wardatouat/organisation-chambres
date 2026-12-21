@@ -1,4 +1,3 @@
-//classe faite pour pouvoir utiliser l'interface graphique JavaFX, qui ouvre l'application.
 package ui;
 
 import javafx.application.Application;
@@ -6,8 +5,19 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+/**
+ * Point d'entrée de l'interface graphique JavaFX permettant de lancer
+ * la fenêtre principale de l'application d'organisation des chambres.
+ */
 public class MainApp extends Application {
 
+    /**
+     * Initialise et affiche la fenêtre principale en chargeant la vue FXML
+     * et la feuille de style CSS associée.
+     *
+     * @param stage la fenêtre principale fournie par JavaFX
+     * @throws Exception si le chargement du fichier FXML ou CSS échoue
+     */
     @Override
     public void start(Stage stage) throws Exception {
         FXMLLoader loader = new FXMLLoader(
@@ -26,8 +36,12 @@ public class MainApp extends Application {
         stage.show();
     }
 
+    /**
+     * Lance l'application JavaFX.
+     *
+     * @param args les arguments passés en ligne de commande
+     */
     public static void main(String[] args) {
         launch(args);
     }
 }
-

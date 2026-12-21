@@ -1,4 +1,5 @@
 package service;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.FileNotFoundException;
@@ -6,11 +7,16 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import model.Affectation;
 import model.Groupe;
 import model.Personne;
+
+
 /**
  * Lire et sauvegarder les groupes dans un fichier
  */
@@ -22,57 +28,112 @@ public class GestionFichier {
     private static final int NB_MOTS_CLES = 4;
 
     /**
-     * Sauvegarde un groupe dans un fichier texte.
+     * Sauvegarde un groupe et son affectation actuelle dans un fichier texte
+     * au format imposé par la partie 2.
      *
      * @param groupe le groupe à sauvegarder
+     * @param affectation l'affectation actuelle des chambres
      * @param chemin le chemin du fichier de sauvegarde
      * @throws IOException si l'écriture du fichier échoue
-     * @throws IllegalArgumentException si le groupe ou le chemin n'est pas valide
+     * @throws IllegalArgumentException si un paramètre est invalide
      */
-    public void sauvegarder(Groupe groupe, String chemin) throws IOException {
-
-        if (groupe == null || chemin == null || chemin.isBlank()) {
-            throw new IllegalArgumentException("Parametres invalide.");
+    public void sauvegarder(Groupe groupe, Affectation affectation, String chemin) throws IOException {
+        if (groupe == null || affectation == null || chemin == null || chemin.isBlank()) {
+            throw new IllegalArgumentException("Parametres invalides.");
         }
 
         try (BufferedWriter writer = Files.newBufferedWriter(Path.of(chemin))) {
+            ecrirePersonnes(writer, groupe);
+            ecrireChambres(writer, groupe);
+            ecrireRelations(writer, groupe);
+            ecrirePreferences(writer, groupe);
+            ecrireAffectations(writer, groupe, affectation);
+        }
+    }
 
-            writer.write("NOMBRE=" + groupe.getPersonnes().size());
+    /**
+     * Écrit les lignes personne(nom). dans le fichier.
+     *
+     * @param writer le flux d'écriture
+     * @param groupe le groupe contenant les personnes
+     * @throws IOException si l'écriture échoue
+     */
+    private void ecrirePersonnes(BufferedWriter writer, Groupe groupe) throws IOException {
+        for (Personne personne : groupe.getPersonnes()) {
+            writer.write("personne(" + personne.getNom() + ").");
             writer.newLine();
+        }
+    }
 
-            for (Personne personne : groupe.getPersonnes()) {
+    /**
+     * Écrit les lignes chambre(nom). dans le fichier.
+     *
+     * @param writer le flux d'écriture
+     * @param groupe le groupe contenant les chambres
+     * @throws IOException si l'écriture échoue
+     */
+    private void ecrireChambres(BufferedWriter writer, Groupe groupe) throws IOException {
+        for (String chambre : groupe.getChambres()) {
+            writer.write("chambre(" + chambre + ").");
+            writer.newLine();
+        }
+    }
 
-                writer.write("PERSONNE=" + personne.getNom());
-                writer.newLine();
-
-                writer.write("PREFERENCES=");
-                boolean premiere = true;
-
-                for (Map.Entry<String, Integer> entree :
-                        personne.getPreferences().entrySet()) {
-
-                    if (!premiere) {
-                        writer.write(",");
-                    }
-
-                    writer.write(entree.getKey() + ":" + entree.getValue());
-                    premiere = false;
+    /**
+     * Écrit chaque relation deteste(p1,p2). une seule fois dans le fichier.
+     *
+     * @param writer le flux d'écriture
+     * @param groupe le groupe contenant les relations
+     * @throws IOException si l'écriture échoue
+     */
+    private void ecrireRelations(BufferedWriter writer, Groupe groupe) throws IOException {
+        for (Personne personne : groupe.getPersonnes()) {
+            for (Personne relation : personne.getRelations()) {
+                if (personne.getNom().compareTo(relation.getNom()) < 0) {
+                    writer.write("deteste(" + personne.getNom() + "," + relation.getNom() + ").");
+                    writer.newLine();
                 }
-
-                writer.newLine();
             }
+        }
+    }
 
-            // on écrit chaque relation uniquement une fois, dans l'ordre alphabétique
-            for (Personne personne : groupe.getPersonnes()) {
+    /**
+     * Écrit les lignes preferences(personne,chambre1,...,chambreN). triées
+     * de la chambre préférée à la moins préférée.
+     *
+     * @param writer le flux d'écriture
+     * @param groupe le groupe contenant les personnes et leurs préférences
+     * @throws IOException si l'écriture échoue
+     */
+    private void ecrirePreferences(BufferedWriter writer, Groupe groupe) throws IOException {
+        for (Personne personne : groupe.getPersonnes()) {
+            List<Map.Entry<String, Integer>> prefs = new ArrayList<>(personne.getPreferences().entrySet());
+            prefs.sort(Map.Entry.comparingByValue());
 
-                for (Personne relation : personne.getRelations()) {
+            writer.write("preferences(" + personne.getNom());
+            for (Map.Entry<String, Integer> entree : prefs) {
+                writer.write("," + entree.getKey());
+            }
+            writer.write(").");
+            writer.newLine();
+        }
+    }
 
-                    if (personne.getNom().compareTo(relation.getNom()) < 0) {
-                        writer.write("RELATION="
-                                + personne.getNom() + "," + relation.getNom());
-                        writer.newLine();
-                    }
-                }
+    /**
+     * Écrit les lignes affectation(personne,chambre). dans le fichier.
+     *
+     * @param writer le flux d'écriture
+     * @param groupe le groupe contenant les personnes
+     * @param affectation l'affectation actuelle des chambres
+     * @throws IOException si l'écriture échoue
+     */
+    private void ecrireAffectations(BufferedWriter writer, Groupe groupe, Affectation affectation)
+            throws IOException {
+        for (Personne personne : groupe.getPersonnes()) {
+            String chambre = affectation.getChambre(personne);
+            if (chambre != null) {
+                writer.write("affectation(" + personne.getNom() + "," + chambre + ").");
+                writer.newLine();
             }
         }
     }
@@ -152,18 +213,10 @@ public class GestionFichier {
      */
     private void traiterElement(Groupe groupe, int rang, String[] arguments, int numeroLigne) throws IOException {
         switch (rang) {
-            case 0:
-                lirePersonne(groupe, arguments, numeroLigne);
-                break;
-            case 1:
-                lireChambre(groupe, arguments, numeroLigne);
-                break;
-            case 2:
-                lireDeteste(groupe, arguments, numeroLigne);
-                break;
-            default:
-                lirePreferences(groupe, arguments, numeroLigne);
-                break;
+            case 0 -> lirePersonne(groupe, arguments, numeroLigne);
+            case 1 -> lireChambre(groupe, arguments, numeroLigne);
+            case 2 -> lireDeteste(groupe, arguments, numeroLigne);
+            default -> lirePreferences(groupe, arguments, numeroLigne);
         }
     }
 
@@ -249,7 +302,7 @@ public class GestionFichier {
         }
         if (p1.getRelations().contains(p2)) {
             throw erreur(numeroLigne, "la relation entre " + p1.getNom()
-                    + " et " + p2.getNom() + " est deja definie.");
+                    + " et " + p2.getNom() + " est déjà definie.");
         }
         groupe.ajouterRelation(p1, p2);
     }
@@ -259,9 +312,9 @@ public class GestionFichier {
      * les préférences de la personne, de la chambre préférée à la moins préférée.
      *
      * @param groupe est le groupe en construction
-     * @param arguments les élems écrits entre parenthèses
-     * @param numeroLigne le num de la ligne lue
-     * @throws IOException utilisé si la ligne est incorrecte ou si une chambre est inconnue ou en double
+     * @param arguments les élements écrits entre parenthèses
+     * @param numeroLigne le numéro de la ligne lue
+     * @throws IOException si la ligne est incorrecte ou si une chambre est inconnue ou en double
      */
     private void lirePreferences(Groupe groupe, String[] arguments, int numeroLigne) throws IOException {
         int n = groupe.getPersonnes().size();

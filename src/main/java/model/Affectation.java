@@ -130,6 +130,11 @@ public class Affectation {
         return groupe;
     }
 
+    /**
+     * Retourne une représentation textuelle de l'affectation au format "Nom:Chambre".
+     *
+     * @return la chaîne décrivant l'attribution des chambres
+     */
     @Override
     public String toString() {
         StringBuilder resultat = new StringBuilder();
