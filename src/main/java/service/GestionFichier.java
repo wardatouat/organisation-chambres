@@ -302,7 +302,7 @@ public class GestionFichier {
         }
         if (p1.getRelations().contains(p2)) {
             throw erreur(numeroLigne, "la relation entre " + p1.getNom()
-                    + " et " + p2.getNom() + " est déjà definie.");
+                    + " et " + p2.getNom() + " est deja definie.");
         }
         groupe.ajouterRelation(p1, p2);
     }
