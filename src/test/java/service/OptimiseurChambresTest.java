@@ -1,0 +1,46 @@
+package service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+import model.Affectation;
+import model.Groupe;
+
+/**
+ * Tests des algorithmes de resolution.
+ */
+class OptimiseurChambresTest {
+
+    /**
+     * L'algorithme du sujet ne fait jamais pire que la solution naive.
+     */
+    @Test
+    void aleatoirePasPireQueNaif() {
+        Groupe groupe = CalculJalousieTest.creerExemple();
+        Affectation a = new OptimiseurChambres().resoudreAleatoire(groupe, 100);
+        assertTrue(CalculJalousie.calculerCout(a) <= 2);
+    }
+
+    /**
+     * L'algorithme ameliore trouve le cout minimal 1 sur l'exemple.
+     */
+    @Test
+    void optimiserTrouveLeMinimum() {
+        Groupe groupe = CalculJalousieTest.creerExemple();
+        Affectation a = new OptimiseurChambres().optimiser(groupe, 30);
+        assertEquals(1, CalculJalousie.calculerCout(a));
+    }
+
+    /**
+     * Chaque personne a une chambre differente.
+     */
+    @Test
+    void affectationValide() {
+        Groupe groupe = CalculJalousieTest.creerExemple();
+        Affectation a = new OptimiseurChambres().optimiser(groupe, 30);
+        assertEquals(4, a.getAffectations().size());
+        assertEquals(4, new java.util.HashSet<>(a.getAffectations().values()).size());
+    }
+}
