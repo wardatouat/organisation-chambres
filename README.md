@@ -1,7 +1,7 @@
 # organisation-chambres
 
 **Auteurs :** Emre YILDIZ, Warda TOUAT  
-**Cours :** Programmation Avancée et Algorithmes (L3 Informatique)
+**Cours :** Programmation avancée et Application (L3)
 
 ---
 
