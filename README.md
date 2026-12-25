@@ -1,180 +1,114 @@
 # organisation-chambres
 
-**Auteurs :** Emre YILDIZ, Warda TOUAT  
-**Cours :** Programmation avancée et Application (L3)
+Emre YILDIZ, Warda TOUAT
 
----
+Programme pour organiser les chambres:
 
-## 1. Présentation du projet
+Supposons qu'on a N personnes qui veulent se partager N chambres.
 
-Ce programme permet d'organiser l'attribution de **N chambres** à un groupe de **N personnes** en minimisant le nombre de **personnes jalouses**.
+Comment optimiser cette situation, pour que:
 
-Une personne *A* est considérée comme **jalouse** lorsqu'une personne *B* qu'elle déteste obtient une chambre qu'elle préfère à la sienne. Le **coût** d'une affectation correspond au nombre total de personnes jalouses dans le groupe (une personne jalouse de plusieurs voisins ne compte que pour `1`).
+Chaque personnes obtiennent la chambre qu'elles veulent sans jalousie.
 
-Le projet couvre :
-* **Partie 1 :** saisie manuelle du groupe et recherche manuelle d'une meilleure affectation par échanges de chambres.
-* **Partie 2 :** importation/exportation du groupe via fichier texte avec validation complète et résolution automatique optimisée.
-* **Bonus :** interface graphique **JavaFX** complète (`mvn javafx:run`).
 
----
 
-## 2. Prérequis
+## Deroulement
 
-* **Java JDK 23** minimum
-* **Maven**
-* *(Optionnel)* **Eclipse** (version récente) ou **VS Code**
 
----
 
-## 3. Points d'entrée du programme
+Le programme aide a resoudre cette situation avec un algorithme, ensuite laisse à l'utilisateur d'echanger les chambres à la fin.
 
-* **Console (point d'entrée principal — Parties 1 et 2) :** `Main` (`src/main/java/Main.java`)
-  * Sans argument : lance le mode manuel (**Partie 1**).
-  * Avec un chemin de fichier en argument : charge le groupe et lance le menu à 4 options (**Partie 2**).
-* **Interface graphique JavaFX (bonus) :** `ui.MainApp` (`src/main/java/ui/MainApp.java`)
+Elle est aussi optimisé pour la situation de jalousie: une personne B est jalouse si quelqu'un qu'elle n'aime pas a obtenu une chambre qu'elle préfère à la sienne. On considere dans ce cas que la personne B est jalouse.
 
----
 
-## 4. Compilation et exécution
 
-Ouvrez un terminal dans le dossier contenant `pom.xml`, puis compilez le projet :
+# Utiliser le programme
 
-```bash
-mvn clean compile
-```
 
-### A. Mode console — Partie 1 (saisie manuelle)
 
-```bash
-java -cp target/classes Main
-```
+## Prérequis
 
-**Étapes à suivre :**
-* Saisir le nombre de personnes (de `1` à `26`), nommées automatiquement `A`, `B`, `C`, ...
-* **Menu 1 (configuration) :** ajouter les relations « ne s'aiment pas » et les préférences de chaque personne (ex. `A 1 2 3`).
-* Vérifier que chaque personne possède une liste complète de préférences.
-* L'affectation initiale est générée automatiquement avec l'algorithme naïf.
-* **Menu 2 (affectation) :** échanger manuellement les chambres de deux personnes et afficher le nombre de personnes jalouses.
-* Consulter l'affectation mise à jour après chaque action (au format conforme `A:1`).
 
-### B. Mode console — Partie 2 (avec fichier texte)
 
-```bash
-java -cp target/classes Main chemin/vers/fichier.txt
-```
+Avoir au minimum Java JDK 23,
 
-**Étapes à suivre :**
-* Passer obligatoirement le chemin du fichier texte en argument de la ligne de commande.
-* En cas d'erreur dans le fichier, corriger la ligne indiquée par le message d'erreur.
-* **Option `1` :** afficher l'affectation actuelle (`Personne:Chambre`) et son coût (nombre de personnes jalouses).
-* **Option `2` :** lancer la résolution automatique (`OptimiseurChambres.optimiser(groupe, 30)`) et consulter le nouveau coût.
-* **Option `3` :** sauvegarder la solution actuelle dans un nouveau fichier texte différent du fichier d'entrée.
-* **Option `4` :** quitter proprement le programme.
+Installer Maven
 
-### C. Interface graphique JavaFX (bonus)
+Si vous voulez utiliser avec Eclipse: Une version recente de Eclipse
 
-```bash
+
+
+## Utiliser avec l'invite de commande cmd
+
+Decompresser le fichier zip
+
+Ouvrir un invite de commande: cmd
+
+Se positionner en changant de repertoire, en utilisant la commande cd, venir sur le fichier qui contient pom.xml
+
+Apres avoir fait cela, taper dans l'ordre dans le cmd
+
+
 mvn javafx:run
-```
 
-**Étapes à suivre :**
-* **Configuration :** créer un groupe manuellement (1 à 26 personnes) ou charger un fichier texte existant via le bouton **Charger**.
-* **Relations :** sélectionner deux personnes et ajouter les relations « ne s'aiment pas ».
-* **Préférences :** sélectionner une personne et saisir son ordre de préférence des chambres (ex. `2, 1, 3, 4`).
-* **Affectation :** cliquer sur **Générer l'affectation** pour lancer l'optimisation automatique.
-* **Résultat :** consulter la répartition (les personnes jalouses et le coût total) et effectuer si besoin des échanges manuels via les menus déroulants.
-* Revenir sur **Configuration** pour enregistrer le résultat avec le bouton **Sauvegarder**.
 
-### D. Utilisation avec Eclipse
+Le programme est lancé
 
-**Étapes à suivre :**
-* Décompresser l'archive `.zip`.
-* Aller dans `File > Import... > Maven > Existing Maven Projects > Next`.
-* Cliquer sur `Browse...` et sélectionner le dossier du projet contenant `pom.xml`.
-* Vérifier que `pom.xml` est coché, puis cliquer sur `Finish`.
-* Exécuter `Main.java` (sans argument pour la Partie 1, ou en ajoutant le chemin du fichier dans `Run Configurations > Arguments` pour la Partie 2), ou `ui.MainApp` pour lancer l'interface graphique.
+Si vous preferrez la version texte dans l'invite de commande:
+Menu texte : mvn compile
+puis
+java -cp target/classes Main              (partie 1, sans fichier) ou alors 
+java -cp target/classes Main groupe.txt   (partie 2, avec un fichier)
 
----
+## Utiliser avec eclipse
 
-## 5. Format des fichiers texte (Partie 2)
+Decompresser le fichier zip
 
-Le fichier d'entrée doit respecter l'ordre strict des 4 sections suivantes, chaque ligne se terminant par un point final `.` et n'utilisant que des noms alphanumériques (`a-z`, `A-Z`, `0-9`) sans doublons :
+File > Import… > Maven > Existing Maven Projects > Next
 
-```text
-personne(A).
-personne(B).
-personne(C).
-chambre(c1).
-chambre(c2).
-chambre(c3).
-deteste(A,B).
-preferences(A,c1,c2,c3).
-preferences(B,c1,c3,c2).
-preferences(C,c3,c2,c1).
-```
+Browse… : choisir le dossier du projet, celui qui contient pom.xml
 
-Lors de la sauvegarde (option `3` ou bouton **Sauvegarder**), le fichier généré reprend le même format suivi des lignes d'affectation à la fin :
+vérifier que pom.xml soit coché, puis cliquer sur Finish.
 
-```text
-affectation(A,c1).
-affectation(B,c3).
-affectation(C,c2).
-```
 
----
+Pour executer la methode main pour utiliser le programme:
+	Dans vos fichier ouvrir src/main/java/Main.java et l'exectuer, les etapes a suivre s'affiche dans le console
 
-## 6. Algorithmes implémentés
+##
+Etapes a suivre:
+- Saisie du nombre de personnes (1 à 26), qui vont etre nommées A, B, C...
+- Menu 1 : ajout de relations "ne s'aiment pas" et des préférences (ex : A 1 2 3)
+- Verification que chaque personne a des préférences complètes
+- Affectation automatique avec l'algorithme naïf
+- Menu 2 : échange des chambres de deux personnes et affichage du nombre de jaloux
+- Affichage de l'affectation après chaque action (format conforme A:1)
 
-### 1. Affectation initiale — `service.AlgorithmeNaif`
-Attribue les chambres de façon gloutonne : chaque personne, dans l'ordre du groupe, reçoit sa chambre préférée encore libre (sans tenir compte des relations).
+## Partie 2 (avec un fichier)
+Pour lancer le programme en mode texte avec un fichier de groupe :
 
-### 2. Algorithme aléatoire du sujet — `service.OptimiseurChambres.resoudreAleatoire(groupe, k)`
-Part de la solution naïve et effectue `k` tentatives d'échange entre une personne `p` tirée au hasard et un voisin `q` qu'elle déteste. L'échange n'est conservé que s'il réduit strictement le nombre de personnes jalouses.
+	Indiquez le chemin du fichier dans *Run Configurations > Arguments* sous Eclipse (par exemple `groupe.txt`).
+Le menu propose quatre options : afficher l'affectation, résolution automatique, sauvegarder la solution et fin.
+En cas d'erreur dans le fichier, le programme indique la ligne concernée, après qu'il ait détecté l'erreur, et s'arrête.
 
-### 3. Algorithme amélioré utilisé en résolution automatique — `service.OptimiseurChambres.optimiser(groupe, 30)`
-Implémente une **descente locale complète avec redémarrages aléatoires** (*multi-start local search*) :
-1. Part de l'affectation naïve, puis teste **systématiquement toutes les paires de personnes `(p, q)`** possibles.
-2. À chaque itération, applique le meilleur échange qui réduit strictement le coût jusqu'à atteindre un minimum local.
-3. Pour éviter de rester bloqué sur un minimum local, répète cette descente locale à partir de **30 affectations aléatoires**.
-4. S'arrête immédiatement dès qu'une solution de coût `0` est trouvée, sinon retourne la meilleure affectation découverte sur l'ensemble des essais.
 
-**Pourquoi il est meilleur que l'algorithme naïf :** il explore de manière exhaustive tout le voisinage par échanges de paires (au lieu de tirages aléatoires isolés) et diversifie les points de départ grâce aux redémarrages multiples.
 
----
+## Algorithme
+L'algorithme du sujet est implémenté : on effectue k échanges au hasard entre une personne et quelqu'un qu'elle déteste, et on garde seulement l'échange s'il fait baisser le coût.
 
-## 7. Architecture du projet
+Notre algorithme amélioré part de la solution naïve, essaie tous les échanges possibles entre deux personnes et applique le meilleur.
 
-```text
-src/main/
-├── java/
-│   ├── Main.java                      # Point d'entrée console (Parties 1 et 2)
-│   ├── model/
-│   │   ├── Personne.java              # Nom, préférences strictes et relations
-│   │   ├── Groupe.java                # Personnes, chambres et graphe des incompatibilités
-│   │   └── Affectation.java           # Bijection personne -> chambre et échanges
-│   ├── service/
-│   │   ├── AlgorithmeNaif.java        # Construction gloutonne initiale
-│   │   ├── CalculJalousie.java        # Détection de jalousie et calcul du coût
-│   │   ├── GestionFichier.java        # Lecture/validation et sauvegarde texte
-│   │   └── OptimiseurChambres.java    # Algorithme aléatoire + optimisation améliorée
-│   └── ui/
-│       ├── Menu.java                  # Interface console (Parties 1 et 2)
-│       ├── MainApp.java               # Lancement de l'application JavaFX
-│       └── MainController.java        # Contrôleur de l'interface graphique
-└── resources/
-    ├── css/style.css                  # Thème sombre de l'interface JavaFX
-    └── fxml/interface.fxml            # Structure des écrans JavaFX
-```
+Il recommence jusqu'à ce qu'il ne peut plus améliorer, puis il refait tout ça 30 fois en partant d'affectations aléatoires, et garde la meilleure.
 
----
+C'est mieux que l'algorithme du sujet, qui n'essaie des échanges qu'au hasard.
 
-## 8. Fonctionnalités réalisées
-
-* Saisie manuelle complète du groupe et recherche manuelle.
-* Lecture et validation stricte des fichiers texte (syntaxe, point final, ordre des mots-clés, noms alphanumériques, absence de doublons y compris sur les relations symétriques, égalité du nombre de personnes et de chambres, complétude des préférences) avec messages d'erreur numérotés par ligne.
-* Sauvegarde de la solution courante dans un fichier distinct du fichier d'entrée.
-* Résolution automatique optimisée (`OptimiseurChambres.optimiser`).
-* Gestion robuste des erreurs et exceptions (`IOException`, `FileNotFoundException`, `InputMismatchException`, `NumberFormatException`, `IllegalArgumentException`, choix de menu invalides).
-* Documentation Javadoc complète.
-* Interface graphique JavaFX fonctionnelle.
-
+## Fonctionnalités réalisées
+- Partie 1 : saisie du groupe à la main, affectation naïve, échange de chambres et nombre de jaloux
+- Gestion des erreurs : option inexistante, personne inconnue, chambres invalides, saisie non numérique
+- Lecture du fichier avec vérification des erreurs (ordre, point final, doublons, noms inconnus, nombre de personnes = nombre de chambres)
+- Sauvegarde de la solution avec les lignes affectation(...) à la fin
+- Résolution automatique
+- Interface graphique JavaFX (mvn javafx:run)
+- Tests JUnit (mvn test)
+## Fonctionnalités manquantes
+Le programme peut ralentir avec un nombre de personnes tres haute. Pas recommendé pour > que 100 personnes.
+Le fichier de sauvegarde ne peut pas être relu par le programme
