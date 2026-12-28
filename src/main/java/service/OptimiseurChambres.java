@@ -18,6 +18,9 @@ public class OptimiseurChambres {
     /** Générateur de nombres aléatoires pour les tirages et redémarrages. */
     private final Random random;
 
+    /** Nombre de redemarrages aleatoires utilise par defaut. */
+    public static final int NB_REDEMARRAGES = 30;
+
     /**
      * Construit un nouvel optimiseur de chambres.
      */

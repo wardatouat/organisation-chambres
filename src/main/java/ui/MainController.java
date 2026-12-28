@@ -424,7 +424,7 @@ public class MainController {
         try {
             verifierPreferencesCompletes();
 
-            affectationCourante = optimiseur.optimiser(groupe, 30);
+            affectationCourante = optimiseur.optimiser(groupe, OptimiseurChambres.NB_REDEMARRAGES);
             actualiserResultat();
             messageAffectation.setText("Affectation optimisée générée avec succès.");
             afficherEcran(ecranResultat);

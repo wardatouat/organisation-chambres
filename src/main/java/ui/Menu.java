@@ -1,6 +1,7 @@
 package ui;
 
 import java.io.IOException;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.InputMismatchException;
@@ -356,7 +357,7 @@ public class Menu {
      */
     private void lancerResolutionAutomatique() {
         OptimiseurChambres optimiseur = new OptimiseurChambres();
-        this.affectation = optimiseur.optimiser(groupe, 30);
+        this.affectation = optimiseur.optimiser(groupe, OptimiseurChambres.NB_REDEMARRAGES);
 
         int cout = CalculJalousie.calculerCout(affectation);
         System.out.println("\nRésolution automatique effectuée.");
@@ -404,7 +405,7 @@ public class Menu {
             Path p1 = Path.of(chemin1).toAbsolutePath().normalize();
             Path p2 = Path.of(chemin2).toAbsolutePath().normalize();
             return p1.equals(p2);
-        } catch (Exception e) {
+        } catch (InvalidPathException e) {
             return chemin1.equals(chemin2);
         }
     }

@@ -24,8 +24,6 @@ public class GestionFichier {
 
     /** Début des messages d'erreur, suivi du numéro de ligne. */
     private static final String PREFIXE_ERREUR = "Ligne ";
-    /** Nombre de mots-clés autorisés dans le fichier. */
-    private static final int NB_MOTS_CLES = 4;
 
     /**
      * Sauvegarde un groupe et son affectation actuelle dans un fichier texte
@@ -391,7 +389,6 @@ public class GestionFichier {
         rangs.put("chambre", 1);
         rangs.put("deteste", 2);
         rangs.put("preferences", 3);
-        assert rangs.size() == NB_MOTS_CLES;
         return rangs.getOrDefault(motCle, -1);
     }
 }
