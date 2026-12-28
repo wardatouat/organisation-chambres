@@ -16,7 +16,6 @@ import model.Affectation;
 import model.Groupe;
 import model.Personne;
 
-
 /**
  * Lire et sauvegarder les groupes dans un fichier
  */
@@ -24,6 +23,12 @@ public class GestionFichier {
 
     /** Début des messages d'erreur, suivi du numéro de ligne. */
     private static final String PREFIXE_ERREUR = "Ligne ";
+
+    /**
+     * Cree le gestionnaire de fichiers.
+     */
+    public GestionFichier() {
+    }
 
     /**
      * Sauvegarde un groupe et son affectation actuelle dans un fichier texte
@@ -153,40 +158,53 @@ public class GestionFichier {
             String ligne;
             while ((ligne = lecteur.readLine()) != null) {
                 numeroLigne++;
+                // certains editeurs ajoutent un caractere invisible au debut du fichier
+                if (numeroLigne == 1 && ligne.startsWith("\uFEFF")) {
+                    ligne = ligne.substring(1);
+                }
                 ligne = ligne.trim();
-                if (ligne.isEmpty()) {
-                    continue;
+                if (!ligne.isEmpty()) {
+                    etape = lireLigne(groupe, ligne, numeroLigne, etape);
                 }
-
-                if (!ligne.endsWith(").") || ligne.indexOf('(') == -1) {
-                    throw erreur(numeroLigne,
-                            "la ligne doit etre de la forme motcle(...). avec un point final.");
-                }
-                int position = ligne.indexOf('(');
-                String motCle = ligne.substring(0, position);
-                String contenu = ligne.substring(position + 1, ligne.length() - 2);
-                String[] arguments = contenu.split(",");
-
-                int rang = rangMotCle(motCle);
-                if (rang == -1) {
-                    throw erreur(numeroLigne, "mot-cle inconnu \"" + motCle
-                            + "\" (attendu : personne, chambre, deteste ou preferences).");
-                }
-                // ordre imposé par le sujet
-                if (rang < etape) {
-                    throw erreur(numeroLigne,
-                            "ordre non respecte (d'abord les personnes, puis les chambres, puis deteste, puis preferences).");
-                }
-                etape = rang;
-
-                for (int i = 0; i < arguments.length; i++) {
-                    arguments[i] = arguments[i].trim();
-                }
-                traiterElement(groupe, rang, arguments, numeroLigne);
             }
         }
         verifierGroupe(groupe);
         return groupe;
+    }
+
+    /**
+     * Lit une ligne du fichier et ajoute son élément au groupe.
+     *
+     * @param groupe le groupe en cours de construction
+     * @param ligne la ligne lue, sans espaces autour
+     * @param numeroLigne le numéro de la ligne
+     * @param etape le rang du dernier mot-clé lu
+     * @return le rang du mot-clé de cette ligne
+     * @throws IOException si la ligne contient une erreur
+     */
+    private int lireLigne(Groupe groupe, String ligne, int numeroLigne, int etape) throws IOException {
+        int position = ligne.indexOf('(');
+        if (!ligne.endsWith(").") || position == -1) {
+            throw erreur(numeroLigne,
+                    "la ligne doit etre de la forme motcle(...). avec un point final.");
+        }
+        String motCle = ligne.substring(0, position);
+        int rang = rangMotCle(motCle);
+        if (rang == -1) {
+            throw erreur(numeroLigne, "mot-cle inconnu \"" + motCle
+                    + "\" (attendu : personne, chambre, deteste ou preferences).");
+        }
+        // ordre imposé par le sujet
+        if (rang < etape) {
+            throw erreur(numeroLigne,
+                    "ordre non respecte (d'abord les personnes, puis les chambres, puis deteste, puis preferences).");
+        }
+        String[] arguments = ligne.substring(position + 1, ligne.length() - 2).split(",", -1);
+        for (int i = 0; i < arguments.length; i++) {
+            arguments[i] = arguments[i].trim();
+        }
+        traiterElement(groupe, rang, arguments, numeroLigne);
+        return rang;
     }
 
     /**

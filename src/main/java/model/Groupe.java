@@ -11,13 +11,13 @@ import java.util.List;
 public class Groupe {
 
     /** Nom du groupe de voyage. */
-    private String nom;
+    private final String nom;
 
     /** Liste ordonnée des personnes appartenant au groupe. */
-    private List<Personne> membres;
+    private final List<Personne> membres;
 
     /** Liste ordonnée des noms de chambres disponibles. */
-    private List<String> chambres;
+    private final List<String> chambres;
 
     /**
      * Construit un nouveau groupe vide portant le nom spécifié.
@@ -40,36 +40,12 @@ public class Groupe {
     }
 
     /**
-     * Modifie le nom du groupe.
-     *
-     * @param nom le nouveau nom du groupe
-     */
-    public void setNom(String nom) {
-        if (nom != null && !nom.isBlank()) {
-            this.nom = nom.trim();
-        }
-    }
-
-    /**
      * Retourne une vue non modifiable des personnes du groupe.
      *
      * @return la liste des membres du groupe
      */
     public List<Personne> getPersonnes() {
         return Collections.unmodifiableList(membres);
-    }
-
-    /**
-     * Remplace la liste des personnes du groupe.
-     *
-     * @param personnes la nouvelle liste de membres
-     * @throws IllegalArgumentException si la liste est nulle
-     */
-    public void setPersonnes(List<Personne> personnes) {
-        if (personnes == null) {
-            throw new IllegalArgumentException("La liste des personnes ne peut pas être nulle.");
-        }
-        this.membres = new ArrayList<>(personnes);
     }
 
     /**

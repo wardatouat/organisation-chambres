@@ -24,6 +24,9 @@ import service.OptimiseurChambres;
  */
 public class Menu {
 
+    /** Nombre maximal de personnes en mode manuel (de A à Z). */
+    private static final int NB_MAX_PERSONNES = 26;
+
     /** Scanner utilisé pour lire les entrées clavier de l'utilisateur. */
     private final Scanner sc;
     /** Groupe de personnes et de chambres en cours de configuration. */
@@ -46,12 +49,12 @@ public class Menu {
      */
     public void lancerMenu() {
         int n = 0;
-        while (n < 1 || n > 26) {
+        while (n < 1 || n > NB_MAX_PERSONNES) {
             try {
-                System.out.print("Nombre de personnes (entre 1 et 26) : ");
+                System.out.print("Nombre de personnes (entre 1 et " + NB_MAX_PERSONNES + ") : ");
                 n = sc.nextInt();
-                if (n < 1 || n > 26) {
-                    System.out.println("Veuillez entrer un entier entre 1 et 26.");
+                if (n < 1 || n > NB_MAX_PERSONNES) {
+                    System.out.println("Veuillez entrer un entier entre 1 et " + NB_MAX_PERSONNES + ".");
                 }
             } catch (InputMismatchException e) {
                 System.out.println("Saisie invalide : veuillez entrer un nombre entier.");
@@ -147,37 +150,52 @@ public class Menu {
         }
 
         String[] tokens = ligne.split("\\s+");
-        String nomPersonne = tokens[0].toUpperCase();
-        Personne p = groupe.trouverPersonne(nomPersonne);
-
+        Personne p = groupe.trouverPersonne(tokens[0].toUpperCase());
         if (p == null) {
             System.out.println("Erreur : la personne '" + tokens[0] + "' n'existe pas.");
             return;
         }
-
         if (tokens.length - 1 != nbChambres) {
             System.out.println("Erreur : vous devez indiquer exactement " + nbChambres + " chambres.");
             return;
         }
 
-        Map<String, Integer> preferences = new HashMap<>();
+        Map<String, Integer> preferences = construirePreferences(tokens, nbChambres);
+        if (preferences == null) {
+            return;
+        }
         try {
-            for (int i = 1; i < tokens.length; i++) {
-                String chambre = tokens[i];
-                int numChambre = Integer.parseInt(chambre);
-                if (numChambre < 1 || numChambre > nbChambres) {
-                    System.out.println("Erreur : les numéros de chambres doivent être compris entre 1 et " + nbChambres + ".");
-                    return;
-                }
-                preferences.put(chambre, i);
-            }
             p.definirPreferences(preferences);
             System.out.println("Préférences enregistrées pour " + p.getNom() + ".");
-        } catch (NumberFormatException e) {
-            System.out.println("Erreur : les numéros de chambres doivent être des entiers.");
         } catch (IllegalArgumentException e) {
             System.out.println("Erreur : " + e.getMessage());
         }
+    }
+
+    /**
+     * Transforme les numéros de chambres saisis en préférences.
+     *
+     * @param tokens le nom de la personne suivi des numéros de chambres
+     * @param nbChambres le nombre de chambres
+     * @return les préférences (chambre vers rang), ou null si un numéro est invalide
+     */
+    private Map<String, Integer> construirePreferences(String[] tokens, int nbChambres) {
+        Map<String, Integer> preferences = new HashMap<>();
+        for (int i = 1; i < tokens.length; i++) {
+            int numChambre;
+            try {
+                numChambre = Integer.parseInt(tokens[i]);
+            } catch (NumberFormatException e) {
+                System.out.println("Erreur : les numéros de chambres doivent être des entiers.");
+                return null;
+            }
+            if (numChambre < 1 || numChambre > nbChambres) {
+                System.out.println("Erreur : les numéros de chambres doivent être compris entre 1 et " + nbChambres + ".");
+                return null;
+            }
+            preferences.put(String.valueOf(numChambre), i);
+        }
+        return preferences;
     }
 
     /**
@@ -238,24 +256,34 @@ public class Menu {
                 continue;
             }
             sc.nextLine();
-
-            switch (choix) {
-                case 1 -> {
-                    echangerChambres();
-                    afficherAffectation();
-                }
-                case 2 -> {
-                    int cout = CalculJalousie.calculerCout(affectation);
-                    System.out.println("Nombre de personnes jalouses : " + cout);
-                    afficherAffectation();
-                }
-                case 3 -> {
-                    System.out.println("Fin du programme.");
-                    fini = true;
-                }
-                default -> System.out.println("Choix incorrect, entrez uniquement 1, 2 ou 3.");
-            }
+            fini = executerChoixAffectation(choix);
         }
+    }
+
+    /**
+     * Exécute un choix du menu d'affectation (Partie 1).
+     *
+     * @param choix le numéro choisi par l'utilisateur
+     * @return true si l'utilisateur a choisi de terminer
+     */
+    private boolean executerChoixAffectation(int choix) {
+        switch (choix) {
+            case 1 -> {
+                echangerChambres();
+                afficherAffectation();
+            }
+            case 2 -> {
+                int cout = CalculJalousie.calculerCout(affectation);
+                System.out.println("Nombre de personnes jalouses : " + cout);
+                afficherAffectation();
+            }
+            case 3 -> {
+                System.out.println("Fin du programme.");
+                return true;
+            }
+            default -> System.out.println("Choix incorrect, entrez uniquement 1, 2 ou 3.");
+        }
+        return false;
     }
 
     /**
@@ -357,10 +385,11 @@ public class Menu {
      */
     private void lancerResolutionAutomatique() {
         OptimiseurChambres optimiseur = new OptimiseurChambres();
+        System.out.println("\nRecherche en cours (quelques secondes au maximum)...");
         this.affectation = optimiseur.optimiser(groupe, OptimiseurChambres.NB_REDEMARRAGES);
 
         int cout = CalculJalousie.calculerCout(affectation);
-        System.out.println("\nRésolution automatique effectuée.");
+        System.out.println("Résolution automatique effectuée.");
         System.out.println("Coût de la solution proposée : " + cout);
     }
 

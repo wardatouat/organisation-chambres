@@ -27,6 +27,9 @@ import service.OptimiseurChambres;
  */
 public class MainController {
 
+    /** Nombre maximal de personnes dans un groupe créé à la main (de A à Z). */
+    private static final int NB_MAX_PERSONNES = 26;
+
     /** Écran de configuration du groupe. */
     @FXML private VBox ecranConfiguration;
     /** Écran de gestion des relations de jalousie. */
@@ -81,6 +84,12 @@ public class MainController {
     private final GestionFichier gestionFichier = new GestionFichier();
     /** Algorithme d'optimisation des affectations. */
     private final OptimiseurChambres optimiseur = new OptimiseurChambres();
+
+    /**
+     * Cree le controleur de l'interface graphique.
+     */
+    public MainController() {
+    }
 
     /**
      * Affiche l'écran demandé et masque les autres écrans du StackPane.
@@ -142,35 +151,37 @@ public class MainController {
     private void creerGroupe() {
         try {
             int nombre = Integer.parseInt(nombrePersonnes.getText().trim());
-
-            if (nombre < 1 || nombre > 26) {
+            if (nombre < 1 || nombre > NB_MAX_PERSONNES) {
                 throw new IllegalArgumentException(
-                    "Le nombre doit être compris entre 1 et 26."
+                    "Le nombre doit être compris entre 1 et " + NB_MAX_PERSONNES + "."
                 );
             }
-
-            groupe = new Groupe("Groupe");
-            affectationCourante = null;
-
-            for (int i = 0; i < nombre; i++) {
-                String nom = String.valueOf((char) ('A' + i));
-                groupe.ajouterPersonne(new Personne(nom));
-            }
-            groupe.initialiserChambresParDefaut();
-
-            actualiserPersonnes();
-            listeResultat.getItems().clear();
-            messageResultat.setText("");
-
+            initialiserGroupe(nombre);
             messageConfiguration.setText(
                 nombre + " personnes ont été créées (A à " + (char) ('A' + nombre - 1) + ")."
             );
-
         } catch (NumberFormatException e) {
             messageConfiguration.setText("Veuillez saisir un nombre entier valide.");
         } catch (IllegalArgumentException e) {
             messageConfiguration.setText(e.getMessage());
         }
+    }
+
+    /**
+     * Remplace le groupe actuel par un groupe de n personnes nommées A, B, C...
+     *
+     * @param nombre le nombre de personnes
+     */
+    private void initialiserGroupe(int nombre) {
+        groupe = new Groupe("Groupe");
+        affectationCourante = null;
+        for (int i = 0; i < nombre; i++) {
+            groupe.ajouterPersonne(new Personne(String.valueOf((char) ('A' + i))));
+        }
+        groupe.initialiserChambresParDefaut();
+        actualiserPersonnes();
+        listeResultat.getItems().clear();
+        messageResultat.setText("");
     }
 
     /**
@@ -230,32 +241,37 @@ public class MainController {
     private void ajouterRelation() {
         try {
             verifierGroupe();
-
             Personne p1 = personne1.getValue();
             Personne p2 = personne2.getValue();
-
-            if (p1 == null || p2 == null) {
-                throw new IllegalArgumentException("Sélectionnez deux personnes.");
-            }
-
-            if (p1 == p2) {
-                throw new IllegalArgumentException(
-                    "Une personne ne peut pas être en relation avec elle-même."
-                );
-            }
-
-            if (p1.getRelations().contains(p2)) {
-                throw new IllegalArgumentException("Cette relation existe déjà.");
-            }
-
+            verifierRelation(p1, p2);
             groupe.ajouterRelation(p1, p2);
             actualiserRelations();
             messageRelations.setText(
                 "Relation ajoutée entre " + p1.getNom() + " et " + p2.getNom() + "."
             );
-
         } catch (IllegalArgumentException e) {
             messageRelations.setText(e.getMessage());
+        }
+    }
+
+    /**
+     * Vérifie qu'une relation peut être ajoutée entre deux personnes.
+     *
+     * @param p1 la première personne sélectionnée
+     * @param p2 la seconde personne sélectionnée
+     * @throws IllegalArgumentException si la relation est impossible ou existe déjà
+     */
+    private void verifierRelation(Personne p1, Personne p2) {
+        if (p1 == null || p2 == null) {
+            throw new IllegalArgumentException("Sélectionnez deux personnes.");
+        }
+        if (p1 == p2) {
+            throw new IllegalArgumentException(
+                "Une personne ne peut pas être en relation avec elle-même."
+            );
+        }
+        if (p1.getRelations().contains(p2)) {
+            throw new IllegalArgumentException("Cette relation existe déjà.");
         }
     }
 
@@ -269,43 +285,47 @@ public class MainController {
             messagePreferences.setText("Créez d'abord un groupe.");
             return;
         }
-
         Personne personne = personnePreferences.getValue();
         if (personne == null) {
             messagePreferences.setText("Sélectionnez une personne.");
             return;
         }
-
         try {
-            String saisie = ordrePreferences.getText().trim();
-            if (saisie.isEmpty()) {
-                throw new IllegalArgumentException("Veuillez saisir l'ordre des chambres.");
-            }
-
-            String[] chambres = saisie.split("[,\\s]+");
-            if (chambres.length != groupe.getNombreChambres()) {
-                throw new IllegalArgumentException(
-                    "Vous devez classer exactement " + groupe.getNombreChambres() + " chambres."
-                );
-            }
-
-            Map<String, Integer> preferences = new HashMap<>();
-            for (int i = 0; i < chambres.length; i++) {
-                String chambre = chambres[i].trim();
-                if (!groupe.getChambres().isEmpty() && !groupe.contientChambre(chambre)) {
-                    throw new IllegalArgumentException("Chambre inconnue : " + chambre);
-                }
-                preferences.put(chambre, i + 1);
-            }
-
-            personne.definirPreferences(preferences);
+            personne.definirPreferences(lirePreferences(ordrePreferences.getText().trim()));
             messagePreferences.setText(
                 "Préférences enregistrées pour " + personne.getNom() + "."
             );
-
         } catch (IllegalArgumentException e) {
             messagePreferences.setText("Erreur : " + e.getMessage());
         }
+    }
+
+    /**
+     * Transforme la saisie de l'utilisateur en préférences.
+     *
+     * @param saisie les chambres de la préférée à la moins préférée, séparées par des espaces ou des virgules
+     * @return les préférences (chambre vers rang)
+     * @throws IllegalArgumentException si la saisie est vide, incomplète ou contient une chambre inconnue
+     */
+    private Map<String, Integer> lirePreferences(String saisie) {
+        if (saisie.isEmpty()) {
+            throw new IllegalArgumentException("Veuillez saisir l'ordre des chambres.");
+        }
+        String[] chambres = saisie.split("[,\\s]+");
+        if (chambres.length != groupe.getNombreChambres()) {
+            throw new IllegalArgumentException(
+                "Vous devez classer exactement " + groupe.getNombreChambres() + " chambres."
+            );
+        }
+        Map<String, Integer> preferences = new HashMap<>();
+        for (int i = 0; i < chambres.length; i++) {
+            String chambre = chambres[i].trim();
+            if (!groupe.getChambres().isEmpty() && !groupe.contientChambre(chambre)) {
+                throw new IllegalArgumentException("Chambre inconnue : " + chambre);
+            }
+            preferences.put(chambre, i + 1);
+        }
+        return preferences;
     }
 
     /**

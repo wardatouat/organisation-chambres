@@ -11,6 +11,12 @@ import model.Personne;
 public class AlgorithmeNaif {
 
     /**
+     * Cree l'algorithme naif.
+     */
+    public AlgorithmeNaif() {
+    }
+
+    /**
      * Génère une affectation initiale de manière gloutonne (sans tenir compte des relations).
      *
      * @param groupe le groupe contenant les personnes, les chambres et les préférences

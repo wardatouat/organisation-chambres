@@ -43,4 +43,15 @@ class OptimiseurChambresTest {
         assertEquals(4, a.getAffectations().size());
         assertEquals(4, new java.util.HashSet<>(a.getAffectations().values()).size());
     }
+
+    /**
+     * L'algorithme ameliore ne fait jamais pire que la solution naive.
+     */
+    @Test
+    void optimiserPasPireQueNaif() {
+        Groupe groupe = CalculJalousieTest.creerExemple();
+        int naif = CalculJalousie.calculerCout(new AlgorithmeNaif().genererAffectation(groupe));
+        Affectation a = new OptimiseurChambres().optimiser(groupe, 5);
+        assertTrue(CalculJalousie.calculerCout(a) <= naif);
+    }
 }

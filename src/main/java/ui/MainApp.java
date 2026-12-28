@@ -12,6 +12,12 @@ import javafx.stage.Stage;
 public class MainApp extends Application {
 
     /**
+     * Cree l'application graphique.
+     */
+    public MainApp() {
+    }
+
+    /**
      * Initialise et affiche la fenêtre principale en chargeant la vue FXML
      * et la feuille de style CSS associée.
      *

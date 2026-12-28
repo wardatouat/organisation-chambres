@@ -15,13 +15,13 @@ import java.util.Set;
 public class Personne {
 
     /** Nom identifiant la personne dans le groupe. */
-    private String nom;
+    private final String nom;
 
     /** Association entre le nom d'une chambre et son rang de préférence (1 = préférée). */
     private Map<String, Integer> preferences;
 
     /** Ensemble des personnes avec lesquelles cette personne est en conflit. */
-    private Set<Personne> relations;
+    private final Set<Personne> relations;
 
     /**
      * Construit une nouvelle personne avec le nom spécifié.
@@ -30,7 +30,10 @@ public class Personne {
      * @throws IllegalArgumentException si le nom est nul ou vide
      */
     public Personne(String nom) {
-        setNom(nom);
+        if (nom == null || nom.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nom invalide.");
+        }
+        this.nom = nom.trim();
         this.preferences = new HashMap<>();
         this.relations = new HashSet<>();
     }
@@ -45,19 +48,6 @@ public class Personne {
     }
 
     /**
-     * Modifie le nom de la personne après vérification.
-     *
-     * @param nom le nouveau nom de la personne
-     * @throws IllegalArgumentException si le nom est nul ou vide
-     */
-    public void setNom(String nom) {
-        if (nom == null || nom.trim().isEmpty()) {
-            throw new IllegalArgumentException("Nom invalide.");
-        }
-        this.nom = nom.trim();
-    }
-
-    /**
      * Retourne une vue non modifiable des préférences de la personne.
      *
      * @return une carte associant chaque nom de chambre à son rang de préférence
@@ -67,35 +57,12 @@ public class Personne {
     }
 
     /**
-     * Remplace l'ensemble des préférences de la personne.
-     *
-     * @param preferences la nouvelle carte de préférences (nom de chambre -> rang)
-     * @throws IllegalArgumentException si les préférences sont invalides ou incomplètes
-     */
-    public void setPreferences(Map<String, Integer> preferences) {
-        definirPreferences(preferences);
-    }
-
-    /**
      * Retourne une vue non modifiable des personnes que cette personne n'aime pas.
      *
      * @return l'ensemble des personnes en conflit
      */
     public Set<Personne> getRelations() {
         return Collections.unmodifiableSet(relations);
-    }
-
-    /**
-     * Remplace l'ensemble des relations de conflit de cette personne.
-     *
-     * @param relations le nouvel ensemble de personnes en conflit
-     * @throws IllegalArgumentException si l'ensemble est nul, contient null ou la personne elle-même
-     */
-    public void setRelations(Set<Personne> relations) {
-        if (relations == null || relations.contains(null) || relations.contains(this)) {
-            throw new IllegalArgumentException("Relations invalides.");
-        }
-        this.relations = new HashSet<>(relations);
     }
 
     /**
@@ -166,28 +133,6 @@ public class Personne {
         }
 
         throw new IllegalStateException("Aucune chambre trouvée pour ce rang.");
-    }
-
-    /**
-     * Ajoute ou met à jour individuellement la préférence pour une chambre donnée.
-     *
-     * @param nomChambre le nom de la chambre
-     * @param rang le rang attribué à cette chambre
-     * @throws IllegalArgumentException si le nom ou le rang est invalide ou déjà utilisé
-     */
-    public void ajouterPreference(String nomChambre, int rang) {
-        if (nomChambre == null || nomChambre.isBlank() || rang < 1) {
-            throw new IllegalArgumentException("Chambre ou rang invalide.");
-        }
-
-        String propre = nomChambre.trim();
-        for (Map.Entry<String, Integer> entree : preferences.entrySet()) {
-            if (!entree.getKey().equals(propre) && entree.getValue() == rang) {
-                throw new IllegalArgumentException("Ce rang est déjà utilisé.");
-            }
-        }
-
-        preferences.put(propre, rang);
     }
 
     /**

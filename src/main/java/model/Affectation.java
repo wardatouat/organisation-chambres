@@ -12,14 +12,7 @@ public class Affectation {
     private final Map<Personne, String> affectations;
 
     /** Groupe de référence associé à cette affectation. */
-    private Groupe groupe;
-
-    /**
-     * Construit une affectation vide sans groupe associé.
-     */
-    public Affectation() {
-        this.affectations = new HashMap<>();
-    }
+    private final Groupe groupe;
 
     /**
      * Construit une affectation vide rattachée à un groupe donné.

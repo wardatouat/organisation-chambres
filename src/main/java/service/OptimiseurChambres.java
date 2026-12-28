@@ -1,9 +1,10 @@
 package service;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import model.Affectation;
 import model.Groupe;
@@ -20,6 +21,16 @@ public class OptimiseurChambres {
 
     /** Nombre de redemarrages aleatoires utilise par defaut. */
     public static final int NB_REDEMARRAGES = 30;
+    /** Nombre d'echanges testes par recuit, pour chaque personne du groupe. */
+    private static final int ITERATIONS_PAR_PERSONNE = 5000;
+    /** Duree maximale de la resolution automatique, en millisecondes. */
+    private static final long DUREE_MAX = 3000;
+    /** On s'arrete apres ce nombre de recuits de suite sans amelioration. */
+    private static final int ESSAIS_SANS_PROGRES = 5;
+    /** Temperature au debut du recuit : on accepte souvent un echange qui degrade. */
+    private static final double TEMPERATURE_DEBUT = 1.0;
+    /** Temperature a la fin du recuit : on n'accepte presque plus d'echange qui degrade. */
+    private static final double TEMPERATURE_FIN = 0.03;
 
     /**
      * Construit un nouvel optimiseur de chambres.
@@ -46,149 +57,165 @@ public class OptimiseurChambres {
 
         Affectation courante = new AlgorithmeNaif().genererAffectation(groupe);
         List<Personne> personnes = groupe.getPersonnes();
-
         if (personnes.size() < 2) {
             return courante;
         }
 
         int coutCourant = CalculJalousie.calculerCout(courante);
-
-        for (int i = 0; i < k; i++) {
-            if (coutCourant == 0) {
-                break;
-            }
-
-            Personne p = personnes.get(random.nextInt(personnes.size()));
-            List<Personne> voisins = new ArrayList<>(p.getRelations());
-
-            if (voisins.isEmpty()) {
+        for (int i = 0; i < k && coutCourant > 0; i++) {
+            Affectation candidate = echangerAvecVoisin(courante, personnes);
+            if (candidate == null) {
                 continue;
             }
-
-            Personne q = voisins.get(random.nextInt(voisins.size()));
-
-            Affectation candidate = new Affectation(courante);
-            candidate.echangerChambres(p, q);
             int nouveauCout = CalculJalousie.calculerCout(candidate);
-
             if (nouveauCout < coutCourant) {
                 courante = candidate;
                 coutCourant = nouveauCout;
             }
         }
-
         return courante;
     }
 
     /**
-     * Algorithme d'optimisation amélioré (descente locale complète avec redémarrages
-     * aléatoires) : explore systématiquement tous les échanges de paires possibles
-     * jusqu'à atteindre un minimum local, puis répète l'opération depuis plusieurs
-     * affectations initiales aléatoires pour éviter les minima locaux.
+     * Choisit au hasard une personne p et un voisin q de p, puis échange leurs chambres
+     * dans une copie de l'affectation.
+     *
+     * @param courante l'affectation actuelle
+     * @param personnes les personnes du groupe
+     * @return la copie après l'échange, ou null si p n'a aucun voisin
+     */
+    private Affectation echangerAvecVoisin(Affectation courante, List<Personne> personnes) {
+        Personne p = personnes.get(random.nextInt(personnes.size()));
+        List<Personne> voisins = new ArrayList<>(p.getRelations());
+        if (voisins.isEmpty()) {
+            return null;
+        }
+        Personne q = voisins.get(random.nextInt(voisins.size()));
+        Affectation candidate = new Affectation(courante);
+        candidate.echangerChambres(p, q);
+        return candidate;
+    }
+
+    /**
+     * Algorithme amélioré (recuit simulé) : comme dans l'algorithme du sujet, on échange
+     * les chambres de deux personnes au hasard, mais on garde aussi parfois un échange qui
+     * augmente le coût, de moins en moins souvent, pour ne pas rester bloqué.
+     * Chaque recuit repart de la meilleure affectation trouvée jusque-là.
      *
      * @param groupe le groupe de personnes et de chambres
-     * @param nbRedemarrages le nombre de points de départ aléatoires testés
-     * @return la meilleure affectation trouvée sur l'ensemble des explorations
+     * @param nbRedemarrages le nombre maximal de recuits lancés
+     * @return la meilleure affectation trouvée
      * @throws IllegalArgumentException si le groupe est nul ou nbRedemarrages inférieur à 1
      */
     public Affectation optimiser(Groupe groupe, int nbRedemarrages) {
         if (groupe == null || nbRedemarrages < 1) {
             throw new IllegalArgumentException("Paramètres d'optimisation invalides.");
         }
-
-        Affectation meilleureGlobale = new AlgorithmeNaif().genererAffectation(groupe);
-        meilleureGlobale = descenteLocaleComplete(meilleureGlobale);
-        int meilleurCoutGlobal = CalculJalousie.calculerCout(meilleureGlobale);
-
-        if (meilleurCoutGlobal == 0 || groupe.getPersonnes().size() < 2) {
-            return meilleureGlobale;
-        }
-
-        for (int essai = 0; essai < nbRedemarrages; essai++) {
-            Affectation depart = genererAffectationAleatoire(groupe);
-            Affectation locale = descenteLocaleComplete(depart);
-            int coutLocal = CalculJalousie.calculerCout(locale);
-
-            if (coutLocal < meilleurCoutGlobal) {
-                meilleureGlobale = locale;
-                meilleurCoutGlobal = coutLocal;
-                if (meilleurCoutGlobal == 0) {
-                    break;
-                }
+        long debut = System.currentTimeMillis();
+        Affectation meilleure = new AlgorithmeNaif().genererAffectation(groupe);
+        int meilleurCout = CalculJalousie.calculerCout(meilleure);
+        int sansProgres = 0;
+        for (int essai = 0; essai < nbRedemarrages && meilleurCout > 0; essai++) {
+            if (sansProgres >= ESSAIS_SANS_PROGRES || System.currentTimeMillis() - debut > DUREE_MAX) {
+                break;
+            }
+            Affectation resultat = recuit(groupe, meilleure);
+            int cout = CalculJalousie.calculerCout(resultat);
+            if (cout < meilleurCout) {
+                meilleure = resultat;
+                meilleurCout = cout;
+                sansProgres = 0;
+            } else {
+                sansProgres++;
             }
         }
-
-        return meilleureGlobale;
+        return meilleure;
     }
 
     /**
-     * Améliore une affectation donnée en testant toutes les paires de personnes (p, q)
-     * et en appliquant le meilleur échange à chaque étape jusqu'à convergence.
+     * Un recuit simulé à partir d'une affectation de départ.
      *
-     * @param initiale l'affectation de départ
-     * @return l'affectation localement optimale
+     * @param groupe le groupe (au moins une personne)
+     * @param depart l'affectation de départ
+     * @return la meilleure affectation rencontrée pendant le recuit
      */
-    private Affectation descenteLocaleComplete(Affectation initiale) {
-        Affectation courante = new Affectation(initiale);
-        List<Personne> personnes = courante.getGroupe().getPersonnes();
+    private Affectation recuit(Groupe groupe, Affectation depart) {
+        List<Personne> personnes = groupe.getPersonnes();
         int n = personnes.size();
-        int coutCourant = CalculJalousie.calculerCout(courante);
+        int nbIterations = ITERATIONS_PAR_PERSONNE * n;
+        Affectation courante = new Affectation(depart);
+        Affectation meilleure = depart;
+        int cout = CalculJalousie.calculerCout(courante);
+        int meilleurCout = cout;
+        double temperature = TEMPERATURE_DEBUT;
+        double facteur = Math.pow(TEMPERATURE_FIN / TEMPERATURE_DEBUT, 1.0 / nbIterations);
 
-        boolean amelioration = true;
-        while (amelioration && coutCourant > 0) {
-            amelioration = false;
-            Personne meilleurP = null;
-            Personne meilleurQ = null;
-            int meilleurCoutVoisin = coutCourant;
-
-            for (int i = 0; i < n - 1; i++) {
-                for (int j = i + 1; j < n; j++) {
-                    Personne p = personnes.get(i);
-                    Personne q = personnes.get(j);
-
+        for (int i = 0; i < nbIterations && meilleurCout > 0; i++) {
+            Personne p = personnes.get(random.nextInt(n));
+            Personne q = personnes.get(random.nextInt(n));
+            if (p != q) {
+                int variation = variationCout(courante, p, q);
+                if (accepter(variation, temperature)) {
                     courante.echangerChambres(p, q);
-                    int coutTest = CalculJalousie.calculerCout(courante);
-                    courante.echangerChambres(p, q); // Annule l'échange de test
-
-                    if (coutTest < meilleurCoutVoisin) {
-                        meilleurCoutVoisin = coutTest;
-                        meilleurP = p;
-                        meilleurQ = q;
+                    cout += variation;
+                    if (cout < meilleurCout) {
+                        meilleurCout = cout;
+                        meilleure = new Affectation(courante);
                     }
                 }
             }
-
-            if (meilleurP != null) {
-                courante.echangerChambres(meilleurP, meilleurQ);
-                coutCourant = meilleurCoutVoisin;
-                amelioration = true;
-            }
+            temperature *= facteur;
         }
-
-        return courante;
+        return meilleure;
     }
 
     /**
-     * Génère une affectation bijective aléatoire valide pour un groupe donné.
+     * Dit si on garde un échange : toujours s'il n'augmente pas le coût, sinon avec une
+     * probabilité qui baisse quand la température baisse.
      *
-     * @param groupe le groupe concerné
-     * @return une affectation aléatoire des chambres
+     * @param variation la variation du nombre de jaloux
+     * @param temperature la température actuelle
+     * @return true si on garde l'échange
      */
-    private Affectation genererAffectationAleatoire(Groupe groupe) {
-        List<Personne> personnes = groupe.getPersonnes();
-        List<String> chambres = new ArrayList<>(groupe.getChambres());
+    private boolean accepter(int variation, double temperature) {
+        return variation <= 0 || random.nextDouble() < Math.exp(-variation / temperature);
+    }
 
-        if (chambres.isEmpty()) {
-            for (int i = 1; i <= personnes.size(); i++) {
-                chambres.add(String.valueOf(i));
+    /**
+     * Calcule la variation du coût si on échange p et q, sans recompter tout le groupe :
+     * seules p, q et les personnes qui les détestent peuvent changer d'état.
+     *
+     * @param a l'affectation actuelle (elle est remise dans son état d'origine)
+     * @param p la première personne
+     * @param q la seconde personne
+     * @return la variation du nombre de personnes jalouses
+     */
+    private int variationCout(Affectation a, Personne p, Personne q) {
+        Set<Personne> touchees = new HashSet<>(p.getRelations());
+        touchees.addAll(q.getRelations());
+        touchees.add(p);
+        touchees.add(q);
+        int avant = compterJaloux(touchees, a);
+        a.echangerChambres(p, q);
+        int apres = compterJaloux(touchees, a);
+        a.echangerChambres(p, q);
+        return apres - avant;
+    }
+
+    /**
+     * Compte les personnes jalouses parmi un ensemble de personnes.
+     *
+     * @param personnes les personnes à vérifier
+     * @param a l'affectation
+     * @return le nombre de personnes jalouses
+     */
+    private int compterJaloux(Set<Personne> personnes, Affectation a) {
+        int total = 0;
+        for (Personne p : personnes) {
+            if (CalculJalousie.estJalouse(p, a)) {
+                total++;
             }
         }
-
-        Collections.shuffle(chambres, random);
-        Affectation affectation = new Affectation(groupe);
-        for (int i = 0; i < personnes.size(); i++) {
-            affectation.attribuerChambre(personnes.get(i), chambres.get(i));
-        }
-        return affectation;
+        return total;
     }
 }
