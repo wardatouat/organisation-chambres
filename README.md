@@ -93,13 +93,22 @@ En cas d'erreur dans le fichier, le programme indique la ligne concernée, aprè
 
 
 ## Algorithme
-L'algorithme du sujet est implémenté : on effectue k échanges au hasard entre une personne et quelqu'un qu'elle déteste, et on garde seulement l'échange s'il fait baisser le coût.
+L'algorithme expliqué dans la consigne est mplémenté (la méthode resoudreAleatoire de OptimiseurChambres): on prend la solution naïve, ensuite on effectue k échanges au hasard entre une personne et une autre personne  qu'elle déteste, et on garde l'échange uniquement s'il fait baisser le nombre de personnes jalouses, si c'est le cas l'algorithme va diminuer l'echange. Notre algorithme amélioré (méthode optimiser, utilisée par l'option 2 du menu) est un recuit simulé. Comme l'algorithme du sujet, il part de la solution naïve et échange les chambres de deux personnes au hasard. Si l'échange ne fait pas augmenter le nombre de jaloux, on le garde. S'il le fait augmenter, on le garde quand même de temps en temps, de moins en moins souvent au fil du temps. Cela évite de rester bloqué sur une solution qu'un seul échange ne peut plus améliorer.
 
-Notre algorithme amélioré part de la solution naïve, essaie tous les échanges possibles entre deux personnes et applique le meilleur.
+Pour aller plus vite, on ne recalcule pas la jalousie de tout le groupe après un échange : seules les deux personnes qui échangent et les personnes qui les détestent peuvent changer.
 
-Il recommence jusqu'à ce qu'il ne peut plus améliorer, puis il refait tout ça 30 fois en partant d'affectations aléatoires, et garde la meilleure.
+On relance le recuit plusieurs fois en repartant de la meilleure solution trouvée. On s'arrête après 5 essais de suite sans amélioration, ou après environ 3 secondes.
 
-C'est mieux que l'algorithme du sujet, qui n'essaie des échanges qu'au hasard.
+Comparaison sur des groupes générés au hasard (nombre moyen de jaloux sur 5 groupes) :
+
+| Personnes | Solution naïve | Algorithme du sujet | Notre algorithme |
+|---|---|---|---|
+| 12 | 8,8 | 6,8 | 3,8 |
+| 26 | 16,8 | 12,0 | 5,4 |
+| 50 | 30,8 | 24,8 | 7,4 |
+| 100 | 62,2 | 47,2 | 14,6 |
+
+Sur 300 petits groupes (jusqu'à 8 personnes), on a comparé avec toutes les affectations possibles : notre algorithme trouve à chaque fois le minimum.
 
 ## Fonctionnalités réalisées
 - Partie 1 : saisie du groupe à la main, affectation naïve, échange de chambres et nombre de jaloux
