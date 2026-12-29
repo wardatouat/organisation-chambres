@@ -93,7 +93,7 @@ En cas d'erreur dans le fichier, le programme indique la ligne concernée, aprè
 
 
 ## Algorithme
-L'algorithme expliqué dans la consigne est mplémenté (la méthode resoudreAleatoire de OptimiseurChambres): on prend la solution naïve, ensuite on effectue k échanges au hasard entre une personne et une autre personne  qu'elle déteste, et on garde l'échange uniquement s'il fait baisser le nombre de personnes jalouses, si c'est le cas l'algorithme va diminuer l'echange. 
+L'algorithme expliqué dans la consigne est mplémenté (la méthode resoudreAleatoire de OptimiseurChambres): on prend la solution naïve, ensuite on effectue k échanges au hasard entre une personne et une autre personne  qu'elle déteste, et on garde l'échange uniquement s'il fait baisser le nombre de personnes jalouses, donc si: le nombre de personnes jalouses baisse: on garde l'échange, sinon on l'annule.
 Notre algorithme amélioré (méthode optimiser, utilisée par l'option 2 du menu) est un recuit simulé. Comme l'algorithme du sujet, il part de la solution naïve et échange les chambres de deux personnes au hasard. Si l'échange ne fait pas augmenter le nombre de jaloux, on le garde. S'il le fait augmenter, on le garde quand même de temps en temps, de moins en moins souvent au fil du temps. Cela évite de rester bloqué sur une solution qu'un seul échange ne peut plus améliorer.
 
 Pour aller plus vite, on ne recalcule pas la jalousie de tout le groupe après un échange : seules les deux personnes qui échangent et les personnes qui les détestent peuvent changer.
@@ -120,5 +120,5 @@ Sur 300 petits groupes (jusqu'à 8 personnes), on a comparé avec toutes les aff
 - Interface graphique JavaFX (mvn javafx:run)
 - Tests JUnit (mvn test)
 ## Fonctionnalités manquantes
-Le programme peut ralentir avec un nombre de personnes tres haute. Pas recommendé pour > que 100 personnes.
-Le fichier de sauvegarde ne peut pas être relu par le programme
+Pour les grands groupes, on peut pas garantir que la solution trouvée soit la meilleure possible. C'est une contrepartie car sinon la complexité serait  exponentielle commencera a être très longue a partir de plus que 15 personnes.
+Le fichier de sauvegarde ne peut pas etre relu par le programme
