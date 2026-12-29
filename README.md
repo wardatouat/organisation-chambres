@@ -30,7 +30,7 @@ Elle est aussi optimisé pour la situation de jalousie: une personne B est jalou
 
 
 
-Avoir au minimum Java JDK 23,
+Avoir au minimum Java JDK 21,
 
 Installer Maven
 
@@ -57,8 +57,8 @@ Le programme est lancé
 Si vous preferrez la version texte dans l'invite de commande:
 Menu texte : mvn compile
 puis
-java -cp target/classes Main              (partie 1, sans fichier) ou alors 
-java -cp target/classes Main groupe.txt   (partie 2, avec un fichier)
+java -cp target/classes ui.Main              (partie 1, sans fichier) ou alors 
+java -cp target/classes ui.Main groupe.txt   (partie 2, avec un fichier)
 
 ## Utiliser avec eclipse
 
@@ -72,7 +72,7 @@ vérifier que pom.xml soit coché, puis cliquer sur Finish.
 
 
 Pour executer la methode main pour utiliser le programme:
-	Dans vos fichier ouvrir src/main/java/Main.java et l'exectuer, les etapes a suivre s'affiche dans le console
+	Dans vos fichier ouvrir src/main/java/ui/Main.java et l'exectuer, les etapes a suivre s'affiche dans le console
 
 ##
 Etapes a suivre:
@@ -110,6 +110,7 @@ Comparaison sur des groupes générés au hasard (nombre moyen de jaloux sur 5 g
 | 100 | 62,2 | 47,2 | 14,6 |
 
 Sur 300 petits groupes (jusqu'à 8 personnes), on a comparé avec toutes les affectations possibles : notre algorithme trouve à chaque fois le minimum.
+Le programme ComparaisonAlgorithmes (dans src/test/java/service) permet de refaire ce tableau.
 
 ## Fonctionnalités réalisées
 - Partie 1 : saisie du groupe à la main, affectation naïve, échange de chambres et nombre de jaloux
