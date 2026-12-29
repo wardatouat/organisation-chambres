@@ -19,7 +19,7 @@ public class OptimiseurChambres {
     /** Générateur de nombres aléatoires pour les tirages et redémarrages. */
     private final Random random;
 
-    /** Nombre de redemarrages aleatoires utilise par defaut. */
+    /** Nombre maximal de recuits lances par defaut. */
     public static final int NB_REDEMARRAGES = 30;
     /** Nombre d'echanges testes par recuit, pour chaque personne du groupe. */
     private static final int ITERATIONS_PAR_PERSONNE = 5000;

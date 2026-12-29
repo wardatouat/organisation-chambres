@@ -1,10 +1,11 @@
+package ui;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.NoSuchElementException;
 
 import model.Groupe;
 import service.GestionFichier;
-import ui.Menu;
 
 /**
  * Lance le programme.
