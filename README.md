@@ -105,6 +105,15 @@ Indiquez le chemin du fichier dans *Run Configurations > Arguments* sous Eclipse
 Le menu propose quatre options : afficher l'affectation, résolution automatique, sauvegarder la solution et fin.
 En cas d'erreur dans le fichier, le programme indique la ligne concernée, après qu'il ait détecté l'erreur, et s'arrête.
 
+Format du fichier (voir l'exemple groupe.txt) : une ligne par élément, terminée par un point, dans cet ordre :
+
+```
+personne(A).                   une ligne par personne
+chambre(c1).                   une ligne par chambre (autant que de personnes)
+deteste(A,B).                  une ligne par relation "ne s'aiment pas"
+preferences(A,c1,c2,c3,c4).    la personne puis ses chambres, de la préférée à la moins préférée
+```
+
 
 
 ## Organisation du code
