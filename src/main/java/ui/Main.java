@@ -28,14 +28,13 @@ public class Main {
             System.out.println("Erreur : un seul fichier attendu (mettez le chemin entre guillemets s'il contient des espaces).");
             return;
         }
-        Menu menu = new Menu();
         try {
             if (args.length == 0) {
-                menu.lancerMenu();
+                new MenuManuel().lancer();
             } else {
                 GestionFichier fichier = new GestionFichier();
                 Groupe groupe = fichier.charger(args[0]);
-                menu.lancerMenuPartie2(groupe, args[0]);
+                new MenuFichier(groupe, args[0]).lancer();
             }
         } catch (FileNotFoundException e) {
             System.out.println("Erreur : le fichier " + args[0] + " n'existe pas.");

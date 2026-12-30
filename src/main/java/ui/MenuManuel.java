@@ -1,8 +1,5 @@
 package ui;
 
-import java.io.IOException;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.InputMismatchException;
 import java.util.List;
@@ -14,15 +11,12 @@ import model.Groupe;
 import model.Personne;
 import service.AlgorithmeNaif;
 import service.CalculJalousie;
-import service.GestionFichier;
-import service.OptimiseurChambres;
 
 /**
- * Classe Menu : interface utilisateur en mode console permettant de configurer
- * un groupe manuellement (Partie 1) ou de l'exploiter depuis un fichier texte
- * avec résolution automatique et sauvegarde (Partie 2).
+ * Menu texte de la partie 1 : l'utilisateur saisit le groupe à la main,
+ * puis échange lui-même les chambres pour chercher une meilleure affectation.
  */
-public class Menu {
+public class MenuManuel {
 
     /** Nombre maximal de personnes en mode manuel (de A à Z). */
     private static final int NB_MAX_PERSONNES = 26;
@@ -35,19 +29,18 @@ public class Menu {
     private Affectation affectation;
 
     /**
-     * Construit un nouveau menu interactif sur l'entrée standard.
+     * Construit le menu manuel, qui lit les réponses au clavier.
      */
-    public Menu() {
+    public MenuManuel() {
         this.sc = new Scanner(System.in);
     }
 
-   
     /**
-     * Lance le déroulement complet du programme en mode manuel (Partie 1) :
+     * Lance le déroulement complet du programme en mode manuel :
      * création des n personnes (A à Z), configuration des relations et préférences,
      * puis simulation et échanges manuels d'affectation.
      */
-    public void lancerMenu() {
+    public void lancer() {
         int n = 0;
         while (n < 1 || n > NB_MAX_PERSONNES) {
             try {
@@ -74,7 +67,7 @@ public class Menu {
     }
 
     /**
-     * Affiche les options du menu de configuration du groupe (Partie 1).
+     * Affiche les options du menu de configuration du groupe.
      */
     private void afficherMenuPrincipal() {
         System.out.println("\n--- Configuration du groupe ---");
@@ -85,7 +78,7 @@ public class Menu {
     }
 
     /**
-     * Boucle de saisie des relations et des préférences du groupe (Partie 1).
+     * Boucle de saisie des relations et des préférences du groupe.
      */
     private void gererConfiguration() {
         boolean fini = false;
@@ -217,13 +210,11 @@ public class Menu {
      */
     private void afficherAffectation() {
         System.out.println("\nAffectation actuelle :");
-        for (Personne p : groupe.getPersonnes()) {
-            System.out.println(p.getNom() + ":" + affectation.getChambre(p));
-        }
+        System.out.print(affectation);
     }
 
     /**
-     * Affiche les options du menu d'échange manuel et de calcul de jalousie (Partie 1).
+     * Affiche les options du menu d'échange manuel et de calcul de jalousie.
      */
     private void afficherMenuAffectation() {
         System.out.println("\n--- Gestion de l'affectation ---");
@@ -235,7 +226,7 @@ public class Menu {
 
     /**
      * Génère l'affectation initiale avec l'algorithme naïf puis permet à l'utilisateur
-     * d'échanger des chambres manuellement et de consulter le coût de jalousie (Partie 1).
+     * d'échanger des chambres manuellement et de consulter le coût de jalousie.
      */
     private void gererAffectation() {
         AlgorithmeNaif algo = new AlgorithmeNaif();
@@ -261,7 +252,7 @@ public class Menu {
     }
 
     /**
-     * Exécute un choix du menu d'affectation (Partie 1).
+     * Exécute un choix du menu d'affectation.
      *
      * @param choix le numéro choisi par l'utilisateur
      * @return true si l'utilisateur a choisi de terminer
@@ -310,136 +301,5 @@ public class Menu {
 
         affectation.echangerChambres(p1, p2);
         System.out.println("Échange effectué entre " + p1.getNom() + " et " + p2.getNom() + ".");
-    }
-
-  
-    /**
-     * Lance le menu à 4 options de la Partie 2 après chargement et validation
-     * d'un fichier de configuration de groupe.
-     *
-     * @param groupeCharge le groupe chargé depuis le fichier texte
-     * @param fichierEntree le chemin du fichier d'entrée (interdit pour la sauvegarde)
-     * @throws IllegalArgumentException si le groupe ou le chemin du fichier est nul ou vide
-     */
-    public void lancerMenuPartie2(Groupe groupeCharge, String fichierEntree) {
-        if (groupeCharge == null || fichierEntree == null || fichierEntree.isBlank()) {
-            throw new IllegalArgumentException("Groupe ou fichier d'entrée invalide.");
-        }
-
-        this.groupe = groupeCharge;
-        this.affectation = new AlgorithmeNaif().genererAffectation(groupe);
-        GestionFichier gestionFichier = new GestionFichier();
-
-        boolean fini = false;
-        while (!fini) {
-            afficherMenuPartie2();
-            int choix = lireChoixEntier();
-
-            switch (choix) {
-                case 1 -> {
-                    afficherAffectation();
-                    int cout = CalculJalousie.calculerCout(affectation);
-                    System.out.println("Coût de l'affectation (personnes jalouses) : " + cout);
-                }
-                case 2 -> lancerResolutionAutomatique();
-                case 3 -> sauvegarderSolutionPartie2(gestionFichier, fichierEntree.trim());
-                case 4 -> {
-                    System.out.println("Fin du programme.");
-                    fini = true;
-                }
-                default -> System.out.println("Choix incorrect, entrez uniquement 1, 2, 3 ou 4.");
-            }
-        }
-    }
-
-    /**
-     * Affiche uniquement les 4 options exigées par le sujet de la Partie 2.
-     */
-    private void afficherMenuPartie2() {
-        System.out.println("\n--- Menu ---");
-        System.out.println("1) afficher l'affectation actuelle;");
-        System.out.println("2) résolution automatique;");
-        System.out.println("3) sauvegarder la solution actuelle;");
-        System.out.println("4) fin.");
-        System.out.print("Votre choix : ");
-    }
-
-    /**
-     * Lit une ligne clavier et la convertit proprement en entier sans lever d'exception
-     * si l'utilisateur saisit du texte ou un nombre décimal (ex: "abc" ou "1.5").
-     *
-     * @return l'entier saisi, ou {@code -1} en cas de saisie invalide
-     */
-    private int lireChoixEntier() {
-        String saisie = sc.nextLine().trim();
-        try {
-            return Integer.parseInt(saisie);
-        } catch (NumberFormatException e) {
-            return -1;
-        }
-    }
-
-    /**
-     * Option 2 (Partie 2) : exécute l'algorithme de résolution automatique,
-     * garde la meilleure des deux affectations (actuelle ou proposée) et affiche son coût.
-     */
-    private void lancerResolutionAutomatique() {
-        OptimiseurChambres optimiseur = new OptimiseurChambres();
-        System.out.println("\nRecherche en cours (quelques secondes au maximum)...");
-        Affectation proposee = optimiseur.optimiser(groupe, OptimiseurChambres.NB_REDEMARRAGES);
-        // on garde la solution actuelle si elle est meilleure (le recuit utilise le hasard)
-        if (CalculJalousie.calculerCout(proposee) < CalculJalousie.calculerCout(affectation)) {
-            this.affectation = proposee;
-        }
-
-        int cout = CalculJalousie.calculerCout(affectation);
-        System.out.println("Résolution automatique effectuée.");
-        System.out.println("Coût de la solution proposée : " + cout);
-    }
-
-    /**
-     * Option 3 (Partie 2) : demande un nom de fichier différent du fichier d'entrée
-     * et sauvegarde la solution actuelle.
-     *
-     * @param gestionFichier le service de sauvegarde de fichiers
-     * @param fichierEntree le chemin du fichier d'entrée initial
-     */
-    private void sauvegarderSolutionPartie2(GestionFichier gestionFichier, String fichierEntree) {
-        System.out.print("Nom du fichier de sauvegarde : ");
-        String fichierSortie = sc.nextLine().trim();
-
-        if (fichierSortie.isEmpty()) {
-            System.out.println("Erreur : le nom du fichier de sauvegarde ne peut pas être vide.");
-            return;
-        }
-
-        if (sontMemesFichiers(fichierEntree, fichierSortie)) {
-            System.out.println("Erreur : le fichier de sauvegarde doit être différent du fichier d'entrée.");
-            return;
-        }
-
-        try {
-            gestionFichier.sauvegarder(groupe, affectation, fichierSortie);
-            System.out.println("Solution sauvegardée dans : " + fichierSortie);
-        } catch (IOException | IllegalArgumentException e) {
-            System.out.println("Erreur lors de la sauvegarde : " + e.getMessage());
-        }
-    }
-
-    /**
-     * Vérifie si deux chemins désignent le même fichier sur le système de fichiers.
-     *
-     * @param chemin1 le premier chemin
-     * @param chemin2 le second chemin
-     * @return {@code true} s'ils pointent vers le même fichier, {@code false} sinon
-     */
-    private boolean sontMemesFichiers(String chemin1, String chemin2) {
-        try {
-            Path p1 = Path.of(chemin1).toAbsolutePath().normalize();
-            Path p2 = Path.of(chemin2).toAbsolutePath().normalize();
-            return p1.equals(p2);
-        } catch (InvalidPathException e) {
-            return chemin1.equals(chemin2);
-        }
     }
 }
