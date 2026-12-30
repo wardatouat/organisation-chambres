@@ -57,10 +57,22 @@ mvn javafx:run
 Le programme est lancé
 
 Si vous preferrez la version texte dans l'invite de commande:
-Menu texte : mvn compile
-puis
-java -cp target/classes ui.Main              (partie 1, sans fichier) ou alors 
-java -cp target/classes ui.Main groupe.txt   (partie 2, avec un fichier)
+
+```
+mvn compile
+```
+
+Partie 1 (sans fichier) :
+
+```
+java -cp target/classes ui.Main
+```
+
+Partie 2 (avec un fichier) :
+
+```
+java -cp target/classes ui.Main groupe.txt
+```
 
 ## Utiliser avec eclipse
 
@@ -74,9 +86,10 @@ vérifier que pom.xml soit coché, puis cliquer sur Finish.
 
 
 Pour executer la methode main pour utiliser le programme:
-	Dans vos fichier ouvrir src/main/java/ui/Main.java et l'exectuer, les etapes a suivre s'affiche dans le console
+Dans vos fichier ouvrir src/main/java/ui/Main.java et l'exectuer, les etapes a suivre s'affiche dans le console
 
-##
+Interface graphique sous Eclipse : clic droit sur le projet > Run As > Maven build..., écrire javafx:run dans Goals, puis Run.
+
 Etapes a suivre:
 - Saisie du nombre de personnes (1 à 26), qui vont etre nommées A, B, C...
 - Menu 1 : ajout de relations "ne s'aiment pas" et des préférences (ex : A 1 2 3)
@@ -88,7 +101,7 @@ Etapes a suivre:
 ## Partie 2 (avec un fichier)
 Pour lancer le programme en mode texte avec un fichier de groupe :
 
-	Indiquez le chemin du fichier dans *Run Configurations > Arguments* sous Eclipse (par exemple `groupe.txt`).
+Indiquez le chemin du fichier dans *Run Configurations > Arguments* sous Eclipse (par exemple `groupe.txt`).
 Le menu propose quatre options : afficher l'affectation, résolution automatique, sauvegarder la solution et fin.
 En cas d'erreur dans le fichier, le programme indique la ligne concernée, après qu'il ait détecté l'erreur, et s'arrête.
 
