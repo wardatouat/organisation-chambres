@@ -117,11 +117,9 @@ preferences(A,c1,c2,c3,c4).    la personne puis ses chambres, de la préférée 
 
 
 ## Organisation du code
-- model : les données (Personne, Groupe, Affectation)
-- service : les calculs et les fichiers (CalculJalousie, AlgorithmeNaif, OptimiseurChambres, GestionFichier)
-- ui : l'interface
-  - Main : lance la partie 1 (MenuManuel) sans argument, ou la partie 2 (MenuFichier) avec un fichier
-  - MainApp et MainController : l'interface graphique JavaFX
+- model : les données (une Personne, le Groupe, l'Affectation des chambres)
+- service : les calculs (jalousie, algorithmes) et la lecture/sauvegarde des fichiers
+- ui : l'interface ; Main lance la partie 1 (MenuManuel) ou la partie 2 (MenuFichier) ; MainApp lance l'interface graphique
 
 ## Algorithme
 L'algorithme expliqué dans la consigne est mplémenté (la méthode resoudreAleatoire de OptimiseurChambres): on prend la solution naïve, ensuite on effectue k échanges au hasard entre une personne et une autre personne  qu'elle déteste, et on garde l'échange uniquement s'il fait baisser le nombre de personnes jalouses, donc si: le nombre de personnes jalouses baisse: on garde l'échange, sinon on l'annule.
