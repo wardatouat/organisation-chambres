@@ -42,7 +42,7 @@ public class GestionFichier {
      */
     public void sauvegarder(Groupe groupe, Affectation affectation, String chemin) throws IOException {
         if (groupe == null || affectation == null || chemin == null || chemin.isBlank()) {
-            throw new IllegalArgumentException("Parametres invalides.");
+            throw new IllegalArgumentException("Paramètres invalides.");
         }
 
         try (BufferedWriter writer = Files.newBufferedWriter(Path.of(chemin))) {
@@ -168,7 +168,7 @@ public class GestionFichier {
                 }
             }
         }
-        verifierGroupe(groupe);
+        verifierGroupe(groupe, numeroLigne);
         return groupe;
     }
 
@@ -186,18 +186,21 @@ public class GestionFichier {
         int position = ligne.indexOf('(');
         if (!ligne.endsWith(").") || position == -1) {
             throw erreur(numeroLigne,
-                    "la ligne doit etre de la forme motcle(...). avec un point final.");
+                    "la ligne doit être de la forme motcle(...). avec un point final.");
         }
         String motCle = ligne.substring(0, position);
         int rang = rangMotCle(motCle);
         if (rang == -1) {
-            throw erreur(numeroLigne, "mot-cle inconnu \"" + motCle
+            throw erreur(numeroLigne, "mot-clé inconnu \"" + motCle
                     + "\" (attendu : personne, chambre, deteste ou preferences).");
         }
         // ordre imposé par le sujet
         if (rang < etape) {
             throw erreur(numeroLigne,
-                    "ordre non respecte (d'abord les personnes, puis les chambres, puis deteste, puis preferences).");
+                    "ordre non respecté (d'abord les personnes, puis les chambres, puis deteste, puis preferences).");
+        }
+        if (rang >= 2 && etape < 2) {
+            verifierAutantDeChambres(groupe, numeroLigne);
         }
         String[] arguments = ligne.substring(position + 1, ligne.length() - 2).split(",", -1);
         for (int i = 0; i < arguments.length; i++) {
@@ -247,7 +250,7 @@ public class GestionFichier {
     private void verifierNombreArguments(String[] arguments, int attendu, int numeroLigne) throws IOException {
         if (arguments.length != attendu) {
             throw erreur(numeroLigne, attendu
-                    + " element(s) attendu(s) entre parentheses, mais " + arguments.length + " trouve(s).");
+                    + " élément(s) attendu(s) entre parenthèses, mais " + arguments.length + " trouvé(s).");
         }
     }
 
@@ -278,7 +281,7 @@ public class GestionFichier {
         String nom = arguments[0];
         verifierNom(nom, numeroLigne);
         if (groupe.trouverPersonne(nom) != null) {
-            throw erreur(numeroLigne, "la personne " + nom + " est deja definie.");
+            throw erreur(numeroLigne, "la personne " + nom + " est déjà définie.");
         }
         groupe.ajouterPersonne(new Personne(nom));
     }
@@ -296,7 +299,7 @@ public class GestionFichier {
         String nom = arguments[0];
         verifierNom(nom, numeroLigne);
         if (groupe.contientChambre(nom)) {
-            throw erreur(numeroLigne, "la chambre " + nom + " est deja definie.");
+            throw erreur(numeroLigne, "la chambre " + nom + " est déjà définie.");
         }
         groupe.ajouterChambre(nom);
     }
@@ -314,11 +317,11 @@ public class GestionFichier {
         Personne p1 = trouverPersonneDefinie(groupe, arguments[0], numeroLigne);
         Personne p2 = trouverPersonneDefinie(groupe, arguments[1], numeroLigne);
         if (p1 == p2) {
-            throw erreur(numeroLigne, "une personne ne peut pas se detester elle-meme.");
+            throw erreur(numeroLigne, "une personne ne peut pas se détester elle-même.");
         }
         if (p1.getRelations().contains(p2)) {
             throw erreur(numeroLigne, "la relation entre " + p1.getNom()
-                    + " et " + p2.getNom() + " est deja definie.");
+                    + " et " + p2.getNom() + " est déjà définie.");
         }
         groupe.ajouterRelation(p1, p2);
     }
@@ -337,18 +340,18 @@ public class GestionFichier {
         verifierNombreArguments(arguments, n + 1, numeroLigne);
         Personne personne = trouverPersonneDefinie(groupe, arguments[0], numeroLigne);
         if (!personne.getPreferences().isEmpty()) {
-            throw erreur(numeroLigne, "les preferences de "
-                    + personne.getNom() + " sont deja definies.");
+            throw erreur(numeroLigne, "les préférences de "
+                    + personne.getNom() + " sont déjà définies.");
         }
 
         Map<String, Integer> preferences = new HashMap<>();
         for (int i = 1; i < arguments.length; i++) {
             String chambre = arguments[i];
             if (!groupe.contientChambre(chambre)) {
-                throw erreur(numeroLigne, "la chambre " + chambre + " n'est pas definie.");
+                throw erreur(numeroLigne, "la chambre " + chambre + " n'est pas définie.");
             }
             if (preferences.containsKey(chambre)) {
-                throw erreur(numeroLigne, "la chambre " + chambre + " apparait deux fois.");
+                throw erreur(numeroLigne, "la chambre " + chambre + " apparaît deux fois.");
             }
             preferences.put(chambre, i);
         }
@@ -367,9 +370,25 @@ public class GestionFichier {
     private Personne trouverPersonneDefinie(Groupe groupe, String nom, int numeroLigne) throws IOException {
         Personne personne = groupe.trouverPersonne(nom);
         if (personne == null) {
-            throw erreur(numeroLigne, "la personne " + nom + " n'est pas definie.");
+            throw erreur(numeroLigne, "la personne " + nom + " n'est pas définie.");
         }
         return personne;
+    }
+
+    /**
+     * Vérifie, avant la première relation ou préférence, qu'il y a autant de chambres que de personnes.
+     *
+     * @param groupe le groupe en cours de construction
+     * @param numeroLigne le numéro de la ligne lue
+     * @throws IOException si les nombres sont différents
+     */
+    private void verifierAutantDeChambres(Groupe groupe, int numeroLigne) throws IOException {
+        int nbPersonnes = groupe.getPersonnes().size();
+        int nbChambres = groupe.getChambres().size();
+        if (nbPersonnes != nbChambres) {
+            throw erreur(numeroLigne, "le fichier définit " + nbPersonnes + " personne(s) et "
+                    + nbChambres + " chambre(s) : il faut autant de chambres que de personnes.");
+        }
     }
 
     /**
@@ -377,21 +396,17 @@ public class GestionFichier {
      * autant de personnes que de chambres, et des préférences pour tout le monde.
      *
      * @param groupe le groupe lu
+     * @param derniereLigne le numéro de la dernière ligne du fichier
      * @throws IOException si le groupe est incomplet
      */
-    private void verifierGroupe(Groupe groupe) throws IOException {
-        int nbPersonnes = groupe.getPersonnes().size();
-        int nbChambres = groupe.getChambres().size();
-        if (nbPersonnes == 0) {
+    private void verifierGroupe(Groupe groupe, int derniereLigne) throws IOException {
+        if (groupe.getPersonnes().isEmpty()) {
             throw new IOException("Le fichier ne contient aucune personne.");
         }
-        if (nbPersonnes != nbChambres) {
-            throw new IOException("Le fichier contient " + nbPersonnes + " personne(s) et "
-                    + nbChambres + " chambre(s) : il en faut autant.");
-        }
+        verifierAutantDeChambres(groupe, derniereLigne);
         List<Personne> incompletes = groupe.verifierPreferences();
         if (!incompletes.isEmpty()) {
-            throw new IOException("Preferences manquantes pour : " + incompletes);
+            throw erreur(derniereLigne, "fin du fichier, préférences manquantes pour : " + incompletes);
         }
     }
 

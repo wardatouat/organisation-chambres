@@ -90,4 +90,54 @@ class GestionFichierTest {
         String chemin = creerFichier("personne(A).\npersonne(B).\nchambre(c1).\n");
         assertThrows(IOException.class, () -> new GestionFichier().charger(chemin));
     }
+
+    /**
+     * Plus de chambres que de personnes : l'erreur donne la ligne de la premiere preference.
+     *
+     * @throws IOException si l'ecriture echoue
+     */
+    @Test
+    void autantDeChambresQueDePersonnes() throws IOException {
+        String chemin = creerFichier("personne(A).\npersonne(B).\nchambre(c1).\nchambre(c2).\nchambre(c3).\n"
+                + "preferences(A,c1,c2,c3).\n");
+        IOException e = assertThrows(IOException.class, () -> new GestionFichier().charger(chemin));
+        assertTrue(e.getMessage().startsWith("Ligne 6"));
+    }
+
+    /**
+     * Des preferences manquantes sont signalees avec un numero de ligne.
+     *
+     * @throws IOException si l'ecriture echoue
+     */
+    @Test
+    void preferencesManquantesAvecLigne() throws IOException {
+        String chemin = creerFichier("personne(A).\npersonne(B).\nchambre(c1).\nchambre(c2).\n"
+                + "preferences(A,c1,c2).\n");
+        IOException e = assertThrows(IOException.class, () -> new GestionFichier().charger(chemin));
+        assertTrue(e.getMessage().startsWith("Ligne 5") && e.getMessage().contains("B"));
+    }
+
+    /**
+     * Le caractere invisible ajoute par certains editeurs au debut du fichier est accepte.
+     *
+     * @throws IOException si la lecture echoue
+     */
+    @Test
+    void caractereInvisibleAccepte() throws IOException {
+        String chemin = creerFichier("\uFEFFpersonne(A).\nchambre(c1).\npreferences(A,c1).\n");
+        assertEquals(1, new GestionFichier().charger(chemin).getPersonnes().size());
+    }
+
+    /**
+     * Une virgule en trop donne un mauvais nombre de parametres.
+     *
+     * @throws IOException si l'ecriture echoue
+     */
+    @Test
+    void virguleEnTropRefusee() throws IOException {
+        String chemin = creerFichier("personne(A).\npersonne(B).\nchambre(c1).\nchambre(c2).\n"
+                + "deteste(A,B,).\n");
+        IOException e = assertThrows(IOException.class, () -> new GestionFichier().charger(chemin));
+        assertTrue(e.getMessage().startsWith("Ligne 5"));
+    }
 }

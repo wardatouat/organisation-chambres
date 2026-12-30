@@ -80,6 +80,9 @@ public class MainController {
     private Groupe groupe;
     /** Affectation courante des chambres. */
     private Affectation affectationCourante;
+
+    /** Fichier d'où vient le groupe actuel (null si le groupe a été créé à la main). */
+    private File fichierCharge;
     /** Service de lecture et sauvegarde de fichiers. */
     private final GestionFichier gestionFichier = new GestionFichier();
     /** Algorithme d'optimisation des affectations. */
@@ -174,6 +177,7 @@ public class MainController {
      */
     private void initialiserGroupe(int nombre) {
         groupe = new Groupe("Groupe");
+        fichierCharge = null;
         affectationCourante = null;
         for (int i = 0; i < nombre; i++) {
             groupe.ajouterPersonne(new Personne(String.valueOf((char) ('A' + i))));
@@ -365,6 +369,10 @@ public class MainController {
         FileChooser fileChooser = creerFileChooser("Sauvegarder le groupe");
         fileChooser.setInitialFileName("groupe.txt");
         File fichier = fileChooser.showSaveDialog(fenetre);
+        if (fichier != null && estFichierCharge(fichier)) {
+            messageConfiguration.setText("Choisissez un fichier différent de celui du groupe chargé.");
+            return;
+        }
 
         if (fichier != null) {
             try {
@@ -392,6 +400,7 @@ public class MainController {
         if (fichier != null) {
             try {
                 groupe = gestionFichier.charger(fichier.getAbsolutePath());
+                fichierCharge = fichier;
                 affectationCourante = null;
                 nombrePersonnes.setText(String.valueOf(groupe.getNombreChambres()));
                 actualiserPersonnes();
@@ -406,6 +415,17 @@ public class MainController {
                 );
             }
         }
+    }
+
+    /**
+     * Dit si un fichier est celui d'où vient le groupe actuel.
+     *
+     * @param fichier le fichier choisi pour la sauvegarde
+     * @return true si c'est le fichier du groupe chargé
+     */
+    private boolean estFichierCharge(File fichier) {
+        return fichierCharge != null && fichier.getAbsoluteFile().toPath().normalize()
+                .equals(fichierCharge.getAbsoluteFile().toPath().normalize());
     }
 
     /**

@@ -2,6 +2,8 @@
 
 Emre YILDIZ, Warda TOUAT
 
+La méthode main est dans la classe ui.Main (interface texte). L'interface graphique se lance avec ui.MainApp. Le fichier groupe.txt est un exemple de groupe (celui du sujet).
+
 Programme pour organiser les chambres:
 
 Supposons qu'on a N personnes qui veulent se partager N chambres.
@@ -110,7 +112,7 @@ Comparaison sur des groupes générés au hasard (nombre moyen de jaloux sur 5 g
 | 100 | 62,2 | 47,2 | 14,6 |
 
 Sur 300 petits groupes (jusqu'à 8 personnes), on a comparé avec toutes les affectations possibles : notre algorithme trouve à chaque fois le minimum.
-Le programme ComparaisonAlgorithmes (dans src/test/java/service) permet de refaire ce tableau.
+Le programme ComparaisonAlgorithmes (dans src/test/java/service) permet de refaire ce tableau (les résultats varient un peu d'un lancement à l'autre, car l'algorithme utilise le hasard).
 
 ## Fonctionnalités réalisées
 - Partie 1 : saisie du groupe à la main, affectation naïve, échange de chambres et nombre de jaloux

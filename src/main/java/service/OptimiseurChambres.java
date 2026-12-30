@@ -111,15 +111,15 @@ public class OptimiseurChambres {
         if (groupe == null || nbRedemarrages < 1) {
             throw new IllegalArgumentException("Paramètres d'optimisation invalides.");
         }
-        long debut = System.currentTimeMillis();
+        long fin = System.currentTimeMillis() + DUREE_MAX;
         Affectation meilleure = new AlgorithmeNaif().genererAffectation(groupe);
         int meilleurCout = CalculJalousie.calculerCout(meilleure);
         int sansProgres = 0;
         for (int essai = 0; essai < nbRedemarrages && meilleurCout > 0; essai++) {
-            if (sansProgres >= ESSAIS_SANS_PROGRES || System.currentTimeMillis() - debut > DUREE_MAX) {
+            if (sansProgres >= ESSAIS_SANS_PROGRES || System.currentTimeMillis() > fin) {
                 break;
             }
-            Affectation resultat = recuit(groupe, meilleure);
+            Affectation resultat = recuit(groupe, meilleure, fin);
             int cout = CalculJalousie.calculerCout(resultat);
             if (cout < meilleurCout) {
                 meilleure = resultat;
@@ -133,40 +133,60 @@ public class OptimiseurChambres {
     }
 
     /**
-     * Un recuit simulé à partir d'une affectation de départ.
+     * Un recuit simulé à partir d'une affectation de départ. La température baisse
+     * avec le nombre d'échanges testés, ou avec le temps écoulé si l'heure de fin approche.
      *
      * @param groupe le groupe (au moins une personne)
      * @param depart l'affectation de départ
+     * @param fin l'heure à laquelle il faut avoir fini (en millisecondes)
      * @return la meilleure affectation rencontrée pendant le recuit
      */
-    private Affectation recuit(Groupe groupe, Affectation depart) {
+    private Affectation recuit(Groupe groupe, Affectation depart, long fin) {
         List<Personne> personnes = groupe.getPersonnes();
         int n = personnes.size();
         int nbIterations = ITERATIONS_PAR_PERSONNE * n;
+        long debut = System.currentTimeMillis();
         Affectation courante = new Affectation(depart);
         Affectation meilleure = depart;
         int cout = CalculJalousie.calculerCout(courante);
         int meilleurCout = cout;
+        double avancement = 0;
         double temperature = TEMPERATURE_DEBUT;
-        double facteur = Math.pow(TEMPERATURE_FIN / TEMPERATURE_DEBUT, 1.0 / nbIterations);
 
-        for (int i = 0; i < nbIterations && meilleurCout > 0; i++) {
+        for (int i = 0; avancement < 1 && meilleurCout > 0; i++) {
+            if (i % 256 == 0) {
+                avancement = calculerAvancement(i, nbIterations, debut, fin);
+                temperature = TEMPERATURE_DEBUT * Math.pow(TEMPERATURE_FIN / TEMPERATURE_DEBUT, avancement);
+            }
             Personne p = personnes.get(random.nextInt(n));
             Personne q = personnes.get(random.nextInt(n));
-            if (p != q) {
-                int variation = variationCout(courante, p, q);
-                if (accepter(variation, temperature)) {
-                    courante.echangerChambres(p, q);
-                    cout += variation;
-                    if (cout < meilleurCout) {
-                        meilleurCout = cout;
-                        meilleure = new Affectation(courante);
-                    }
+            int variation = (p == q) ? 0 : variationCout(courante, p, q);
+            if (p != q && accepter(variation, temperature)) {
+                courante.echangerChambres(p, q);
+                cout += variation;
+                if (cout < meilleurCout) {
+                    meilleurCout = cout;
+                    meilleure = new Affectation(courante);
                 }
             }
-            temperature *= facteur;
         }
         return meilleure;
+    }
+
+    /**
+     * Donne l'avancement du recuit, entre 0 (début) et 1 (fin) : selon les échanges
+     * déjà testés, ou selon le temps écoulé si c'est plus avancé.
+     *
+     * @param i le nombre d'échanges déjà testés
+     * @param nbIterations le nombre d'échanges prévus
+     * @param debut l'heure de début du recuit (en millisecondes)
+     * @param fin l'heure de fin à ne pas dépasser (en millisecondes)
+     * @return l'avancement, 1 ou plus quand il faut s'arrêter
+     */
+    private double calculerAvancement(int i, int nbIterations, long debut, long fin) {
+        double parIterations = (double) i / nbIterations;
+        double parTemps = (double) (System.currentTimeMillis() - debut) / Math.max(1, fin - debut);
+        return Math.max(parIterations, parTemps);
     }
 
     /**

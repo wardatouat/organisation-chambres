@@ -381,12 +381,16 @@ public class Menu {
 
     /**
      * Option 2 (Partie 2) : exécute l'algorithme de résolution automatique,
-     * met à jour l'affectation courante et affiche son coût.
+     * garde la meilleure des deux affectations (actuelle ou proposée) et affiche son coût.
      */
     private void lancerResolutionAutomatique() {
         OptimiseurChambres optimiseur = new OptimiseurChambres();
         System.out.println("\nRecherche en cours (quelques secondes au maximum)...");
-        this.affectation = optimiseur.optimiser(groupe, OptimiseurChambres.NB_REDEMARRAGES);
+        Affectation proposee = optimiseur.optimiser(groupe, OptimiseurChambres.NB_REDEMARRAGES);
+        // on garde la solution actuelle si elle est meilleure (le recuit utilise le hasard)
+        if (CalculJalousie.calculerCout(proposee) < CalculJalousie.calculerCout(affectation)) {
+            this.affectation = proposee;
+        }
 
         int cout = CalculJalousie.calculerCout(affectation);
         System.out.println("Résolution automatique effectuée.");

@@ -54,4 +54,15 @@ class OptimiseurChambresTest {
         Affectation a = new OptimiseurChambres().optimiser(groupe, 5);
         assertTrue(CalculJalousie.calculerCout(a) <= naif);
     }
+
+    /**
+     * Meme pour un grand groupe, la resolution automatique s'arrete au bout de quelques secondes.
+     */
+    @Test
+    void optimiserRespecteLaDuree() {
+        Groupe groupe = ComparaisonAlgorithmes.creerGroupe(300, 1);
+        long debut = System.currentTimeMillis();
+        new OptimiseurChambres().optimiser(groupe, OptimiseurChambres.NB_REDEMARRAGES);
+        assertTrue(System.currentTimeMillis() - debut < 8000);
+    }
 }
